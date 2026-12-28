@@ -291,8 +291,12 @@ def detect_trace_signals(
         if thinking_text and len(thinking_text) > max(4000, len(out) * 6):
             signals.append("heavy_thinking_ratio")
 
-        # Detect double-escaped newlines in batch JSON (\\\\n) or flat single-line output (\\n >= 2)
-        if "\\\\n" in out or ("\n" not in out and out.count("\\n") >= 2):
+        # Detect double-escaped newlines:
+        # - Inside JSON batch payloads (starts with '{' or '['), normal newlines are single-escaped `\n`,
+        #   so only literal `\\n` (4 chars in raw JSON) is double-escaped.
+        # - Outside JSON, literal `\n` >= 2 with no real linebreaks indicates double-escaping.
+        is_json_payload = out.startswith(("{", "["))
+        if "\\\\n" in out or (not is_json_payload and "\n" not in out and out.count("\\n") >= 2):
             signals.append("double_escaped_newlines")
 
         # Detect duplicate <Picture N> + <Subject N> lines inside MiniMax H3 retention_analysis

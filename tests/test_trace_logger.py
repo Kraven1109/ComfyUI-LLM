@@ -192,6 +192,25 @@ class TestTraceLogger(unittest.TestCase):
         self.assertIn("double_escaped_newlines", sigs3)
         self.assertIn("duplicate_picture_retention", sigs3)
 
+        # Valid compact 1-line JSON batch with single-escaped \n must NOT trigger double_escaped_newlines
+        valid_json_batch = json.dumps(
+            {
+                "prompts": [
+                    "subject_definitions:\n<Subject 1>: A\nsummary:\n[reference generation] B\n"
+                    "retention_analysis:\n<Subject 1>: fully_preserved\ndetailed_description:\nShot"
+                ]
+            }
+        )
+        st4, sigs4 = trace_logger.detect_trace_signals(
+            output_text=valid_json_batch,
+            thinking_text="",
+            resolved_prompt="No <Video N> or <Audio N> attached",
+            prompt_preset="MiniMax H3 Ref2VA (Multi-Ref / Lip-Sync / Voice Clone / Edit)",
+            spec_info="Ref Grounding: target_sees_refs (anchor_subject)",
+        )
+        self.assertEqual(st4, "ok")
+        self.assertEqual(sigs4, [])
+
         meta = llm_common.extract_response_meta(
             {
                 "model": "qwen4-35b",
