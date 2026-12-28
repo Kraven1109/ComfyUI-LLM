@@ -1,0 +1,55 @@
+{
+  // 🧠 ComfyUI-LLM Configuration Template 🧠
+  // Copy this file to `configs/config.jsonc` (gitignored) and customize paths for your machine.
+  "app": {
+    "name": "comfyui-llm",
+    "version": "0.4.0"
+  },
+
+  // Default server bind & runtime placeholders used across `configs/profiles.jsonc`.
+  // Any key under `server` or OS-specific `vars` becomes available as `{KEY}` in profiles.
+  "server": {
+    "HOST": "127.0.0.1",
+    "PORT": "8080",
+    "THREADS": "8"
+  },
+
+  "vars": {
+    "linux": {
+      "MODELS_DIR": "~/models/llm",
+      "LLAMA_BIN_DIR": "~/Apps/llama.cpp",
+      "LLAMA_SERVER_BIN": "llama-server"
+    },
+    "windows": {
+      "MODELS_DIR": "D:/models/llm",
+      "LLAMA_BIN_DIR": "D:/Apps/llama.cpp",
+      "LLAMA_SERVER_BIN": "{LLAMA_BIN_DIR}/llama-server.exe"
+    }
+  },
+
+  // 🌐 Optional Web Knowledge & Search API Keys (Leave blank or set in .env)
+  "search_apis": {
+    "default_provider": "auto", // "auto" | "tavily" | "brave" | "serper" | "exa" | "duckduckgo"
+    "tavily_api_key": "",       // Tavily API key (tvly-...)
+    "brave_api_key": "",        // Brave Search API key (BSA...)
+    "serper_api_key": "",       // Serper.dev Google search API key
+    "exa_api_key": "",          // Exa.ai neural search API key
+    "jina_api_key": "",         // Jina Reader API key (jina_...)
+    "timeout": 10.0,            // Request timeout in seconds
+    "max_results": 5            // Default max search items to return
+  },
+
+  // 🔍 Structured Debug & Prompt Telemetry Trace Logger (JSONL)
+  // Override anytime with env vars: COMFY_LLM_DEBUG_LOG=1|0, COMFY_LLM_DEBUG_THUMBS=1|0
+  "debug_log": {
+    "enabled": false,
+    "dir": "logs/prompt_traces",
+    "include_thinking": true,
+    "dedup_system_prompts": true,  // saves full system_prompt once per sha256 in system_prompts/
+    "save_ref_thumbnails": false,  // optional: saves deduped 384px JPEG thumbnails of attached refs in thumbs/
+    "thumb_max_side": 384,
+    "thumb_quality": 82,
+    "max_days": 30,
+    "max_file_mb": 50
+  }
+}

@@ -1,0 +1,121 @@
+{
+  // 🚀 ComfyUI-LLM Profile Runner Configuration Template
+  // Copy this file to `configs/profiles.jsonc` (gitignored) to add your own local servers & models.
+  //
+  // Supported profile modes:
+  //   1. "openai_endpoint": Connect to an already-running OpenAI-compatible HTTP server
+  //      (llama-server, Ollama, LM Studio, vLLM, SGLang, TabbyAPI, LAN server, etc.).
+  //   2. "spawn_server": Boot a local CLI server headless, run inference, then kill the process
+  //      tree and release 100% VRAM (in `one_shot` / `reuse_if_online` mode).
+  //
+  // Available placeholders inside command / args / env / cwd / temp_json_config:
+  //   {HOST}, {PORT}, {PORT_INT}, {CTX_SIZE}, {CTX_SIZE_INT}, {THREADS}, {PYTHON}, {MODELS_DIR}, {TEMP_CONFIG_PATH},
+  //   plus any variable defined under `server` or `vars.<os>` in `configs/config.jsonc`.
+  "profiles": [
+    {
+      "id": "local-openai-8080",
+      "name": "Local OpenAI / llama-server (127.0.0.1:8080) [Vision]",
+      "mode": "openai_endpoint",
+      "vision": true,
+      "host": "{HOST}",
+      "port": "{PORT_INT}",
+      "base_url": "http://{HOST}:{PORT}/v1",
+      "model": "auto",
+      "ready_path": "/v1/models",
+      "sampling_repeat_key": "repetition_penalty",
+      "enabled": true
+    },
+    {
+      "id": "ollama-local-11434",
+      "name": "Ollama Local (127.0.0.1:11434) [Vision]",
+      "mode": "openai_endpoint",
+      "vision": true,
+      "host": "127.0.0.1",
+      "port": 11434,
+      "base_url": "http://127.0.0.1:11434/v1",
+      "model": "auto",
+      "ready_path": "/v1/models",
+      "sampling_repeat_key": "repetition_penalty",
+      "enabled": true
+    },
+    {
+      "id": "lmstudio-local-1234",
+      "name": "LM Studio Local (127.0.0.1:1234) [Vision]",
+      "mode": "openai_endpoint",
+      "vision": true,
+      "host": "127.0.0.1",
+      "port": 1234,
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "auto",
+      "ready_path": "/v1/models",
+      "sampling_repeat_key": "repetition_penalty",
+      "enabled": true
+    },
+    {
+      "id": "vllm-local-8000",
+      "name": "vLLM / SGLang Local (127.0.0.1:8000) [Vision]",
+      "mode": "openai_endpoint",
+      "vision": true,
+      "host": "127.0.0.1",
+      "port": 8000,
+      "base_url": "http://127.0.0.1:8000/v1",
+      "model": "auto",
+      "ready_path": "/v1/models",
+      "sampling_repeat_key": "repetition_penalty",
+      "enabled": true
+    },
+    {
+      // Template: Local llama.cpp headless spawn with GGUF + Vision projector (set "enabled": true after editing paths)
+      "id": "template-llama-cpp-vision",
+      "name": "LLAMA.CPP | Example GGUF Model [Vision]",
+      "mode": "spawn_server",
+      "vision": true,
+      "host": "{HOST}",
+      "port": "{PORT_INT}",
+      "ready_path": "/health",
+      "sampling_repeat_key": "repeat_penalty",
+      "command": [
+        "{LLAMA_SERVER_BIN}",
+        "--model", "{MODELS_DIR}/your-model.gguf",
+        "--mmproj", "{MODELS_DIR}/your-mmproj.gguf",
+        "--host", "{HOST}",
+        "--port", "{PORT}",
+        "--ctx-size", "32768",
+        "--n-gpu-layers", "-1",
+        "--flash-attn", "on",
+        "--cache-type-k", "q8_0",
+        "--cache-type-v", "q4_0",
+        "--jinja"
+      ],
+      "required_files": [
+        "{MODELS_DIR}/your-model.gguf",
+        "{MODELS_DIR}/your-mmproj.gguf"
+      ],
+      "env": {},
+      "enabled": false
+    },
+    {
+      // Template: Generic engine adapter needing a dynamic JSON config file via {TEMP_CONFIG_PATH}
+      "id": "template-json-config-server",
+      "name": "CUSTOM | Temp JSON Config Server Example",
+      "mode": "spawn_server",
+      "vision": false,
+      "host": "{HOST}",
+      "port": "{PORT_INT}",
+      "ready_path": "/health",
+      "sampling_repeat_key": "repetition_penalty",
+      "temp_json_config": {
+        "model": "{MODELS_DIR}/your-model",
+        "host": "{HOST}",
+        "port": "{PORT_INT}"
+      },
+      "command": [
+        "{PYTHON}", "-m", "your_server_module",
+        "--config", "{TEMP_CONFIG_PATH}",
+        "--host", "{HOST}",
+        "--port", "{PORT}"
+      ],
+      "enabled": false
+    }
+  ]
+}

@@ -1,0 +1,1200 @@
+{
+  "id": "comfyui-llama-api-and-serverless",
+  "revision": 1,
+  "last_node_id": 60,
+  "last_link_id": 79,
+  "nodes": [
+    {
+      "id": 51,
+      "type": "LoadImage",
+      "pos": [
+        -960.0,
+        200.0
+      ],
+      "size": [
+        380,
+        320
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            54
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "title": "🖼️ Keyframe 1 (Scene Opening / Beat 1)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "LoadImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "6qn21b.jpg",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "6qn21b.jpg",
+        "upload": "image"
+      },
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 52,
+      "type": "LoadImage",
+      "pos": [
+        -960.0,
+        580.0
+      ],
+      "size": [
+        380,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            55
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "title": "🖼️ Keyframe 2 (Mid-Transition / Beat 2)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "LoadImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "MiniMax_H3_00003_.mp4_snapshot_00.00.143.jpg",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "MiniMax_H3_00003_.mp4_snapshot_00.00.143.jpg",
+        "upload": "image"
+      },
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 53,
+      "type": "LoadImage",
+      "pos": [
+        -960.0,
+        960.0
+      ],
+      "size": [
+        380,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            56
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "title": "🖼️ Keyframe 3 (Climax / Beat 3)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "LoadImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "MiniMax_H3_00003_.mp4_snapshot_00.03.273.jpg",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "MiniMax_H3_00003_.mp4_snapshot_00.03.273.jpg",
+        "upload": "image"
+      },
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 57,
+      "type": "ComfyLLMTextInput",
+      "pos": [
+        -960.0,
+        -160.0
+      ],
+      "size": [
+        380,
+        95
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            76
+          ]
+        }
+      ],
+      "title": "📝 Desired Motion Aesthetic",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "ComfyLLMTextInput",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "Seamless cinematic continuous shot with steady camera push-in, anamorphic depth of field, and natural atmospheric rain physics."
+      ],
+      "widgets_values_named": {
+        "text": "Seamless cinematic continuous shot with steady camera push-in, anamorphic depth of field, and natural atmospheric rain physics."
+      },
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 58,
+      "type": "ComfyLLMTextInput",
+      "pos": [
+        -960.0,
+        0.0
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            77
+          ]
+        }
+      ],
+      "title": "📝 Director Focus Notes",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "ComfyLLMTextInput",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "Smooth single-shot transition from initial standing posture (Img 1) into dynamic action and emotional expression in Img 2 & Img 3 with consistent character identity and atmospheric lighting."
+      ],
+      "widgets_values_named": {
+        "text": "Smooth single-shot transition from initial standing posture (Img 1) into dynamic action and emotional expression in Img 2 & Img 3 with consistent character identity and atmospheric lighting."
+      },
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        -1480.0,
+        40.0
+      ],
+      "size": [
+        394.534765625,
+        476.84758366955884
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "📖 Cloud Serverless & Storyboard Architecture Guide",
+      "properties": {
+        "text": "",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "### 🚀 HUGGING FACE INFERENCE PROVIDERS (CLOUD SERVERLESS)\n\nRun state-of-the-art Multimodal Vision & Reasoning LLMs directly from ComfyUI with **Zero Local GPU VRAM** and **Zero Model Download**.\n\n---\n\n### 🌐 Live Serverless Models & Hub Directory\n👉 **Browse all live models:** [huggingface.co/models?inference_provider=all](https://huggingface.co/models?inference_provider=all)\n\n---\n\n### 🎯 Built-in Dropdown Modality Indicators:\n- **`👁️ [Vision]` (Multimodal)**: Supports image inputs via the `image` socket (e.g. `meta-models/Muse-Glimmer-30B`, `moonshotai/Kimi-K3`, `google/gemma-4-31B-it`, `Qwen/Qwen3.6-35B-A3B`).\n- **`💬 [Text]` (Pure Text)**: High-speed text and deep reasoning generation (e.g. `Qwen/Qwen3.8-2.4T-A95B`, `deepseek-ai/DeepSeek-V3`, `deepseek-ai/DeepSeek-R1`, `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`).\n\n---\n\n### 🔑 Token & Secret Auto-Caching:\n1. Paste your Hugging Face Token into `hf_token` once and execute.\n2. The token is automatically cached locally in `ComfyUI/user/default/comfyllama_secrets.json`.\n3. You can safely clear `hf_token` afterwards — the node will automatically load it from your local cache without leaking your key into exported workflow JSON files!\n"
+      ],
+      "widgets_values_named": {
+        "text": "### 🚀 HUGGING FACE INFERENCE PROVIDERS (CLOUD SERVERLESS)\n\nRun state-of-the-art Multimodal Vision & Reasoning LLMs directly from ComfyUI with **Zero Local GPU VRAM** and **Zero Model Download**.\n\n---\n\n### 🌐 Live Serverless Models & Hub Directory\n👉 **Browse all live models:** [huggingface.co/models?inference_provider=all](https://huggingface.co/models?inference_provider=all)\n\n---\n\n### 🎯 Built-in Dropdown Modality Indicators:\n- **`👁️ [Vision]` (Multimodal)**: Supports image inputs via the `image` socket (e.g. `meta-models/Muse-Glimmer-30B`, `moonshotai/Kimi-K3`, `google/gemma-4-31B-it`, `Qwen/Qwen3.6-35B-A3B`).\n- **`💬 [Text]` (Pure Text)**: High-speed text and deep reasoning generation (e.g. `Qwen/Qwen3.8-2.4T-A95B`, `deepseek-ai/DeepSeek-V3`, `deepseek-ai/DeepSeek-R1`, `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`).\n\n---\n\n### 🔑 Token & Secret Auto-Caching:\n1. Paste your Hugging Face Token into `hf_token` once and execute.\n2. The token is automatically cached locally in `ComfyUI/user/default/comfyllama_secrets.json`.\n3. You can safely clear `hf_token` afterwards — the node will automatically load it from your local cache without leaking your key into exported workflow JSON files!\n"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 59,
+      "type": "ComfyLLMWebKnowledge",
+      "pos": [
+        -1480.0,
+        -320.0
+      ],
+      "size": [
+        396.8453125,
+        290
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "query",
+          "name": "query",
+          "type": "STRING",
+          "widget": {
+            "name": "query"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "search_mode",
+          "name": "search_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "search_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "provider",
+          "name": "provider",
+          "type": "COMBO",
+          "widget": {
+            "name": "provider"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_sources",
+          "name": "max_sources",
+          "type": "INT",
+          "widget": {
+            "name": "max_sources"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_chars_per_source",
+          "name": "max_chars_per_source",
+          "type": "INT",
+          "widget": {
+            "name": "max_chars_per_source"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "search_depth",
+          "name": "search_depth",
+          "type": "COMBO",
+          "widget": {
+            "name": "search_depth"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "api_key_override",
+          "name": "api_key_override",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "api_key_override"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "context",
+          "name": "context",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            79
+          ]
+        },
+        {
+          "localized_name": "sources",
+          "name": "sources",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "title": "🌐 Real-Time Video Prompting Research (Tavily/DDG)",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "ComfyLLMWebKnowledge",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "MiniMax H3 I2V video prompting best practices and cinematography tags",
+        "deep_research",
+        "auto",
+        3,
+        4000,
+        "basic",
+        ""
+      ],
+      "widgets_values_named": {
+        "query": "MiniMax H3 I2V video prompting best practices and cinematography tags",
+        "search_mode": "deep_research",
+        "provider": "auto",
+        "max_sources": 3,
+        "max_chars_per_source": 4000,
+        "search_depth": "basic",
+        "api_key_override": ""
+      },
+      "color": "#1f3a52",
+      "bgcolor": "#132332"
+    },
+    {
+      "id": 56,
+      "type": "ComfyLLMTextInput",
+      "pos": [
+        -960.0,
+        -320.0
+      ],
+      "size": [
+        380,
+        88
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            75
+          ]
+        }
+      ],
+      "title": "📝 Target Video Model",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "ComfyLLMTextInput",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "MiniMax-H3 "
+      ],
+      "widgets_values_named": {
+        "text": "MiniMax-H3 "
+      },
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 54,
+      "type": "ComfyLLMImageBatch",
+      "pos": [
+        -500.0,
+        540.0
+      ],
+      "size": [
+        380,
+        190
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image_1",
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 54
+        },
+        {
+          "localized_name": "image_2",
+          "name": "image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 55
+        },
+        {
+          "localized_name": "image_3",
+          "name": "image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 56
+        },
+        {
+          "localized_name": "image_4",
+          "name": "image_4",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "image_5",
+          "name": "image_5",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            57
+          ]
+        }
+      ],
+      "title": "🖼️ Storyboard Keyframes Batch",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "ComfyLLMImageBatch",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 35,
+      "type": "HFServerlessInference",
+      "pos": [
+        -500.0,
+        -320.0
+      ],
+      "size": [
+        480,
+        440
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model_id",
+          "name": "model_id",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_id"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_model_id",
+          "name": "custom_model_id",
+          "type": "STRING",
+          "widget": {
+            "name": "custom_model_id"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 78
+        },
+        {
+          "localized_name": "system_prompt",
+          "name": "system_prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "system_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "provider",
+          "name": "provider",
+          "type": "COMBO",
+          "widget": {
+            "name": "provider"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_provider",
+          "name": "custom_provider",
+          "type": "STRING",
+          "widget": {
+            "name": "custom_provider"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "temperature",
+          "name": "temperature",
+          "type": "FLOAT",
+          "widget": {
+            "name": "temperature"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_tokens",
+          "name": "max_tokens",
+          "type": "INT",
+          "widget": {
+            "name": "max_tokens"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "top_p",
+          "name": "top_p",
+          "type": "FLOAT",
+          "widget": {
+            "name": "top_p"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout_seconds",
+          "name": "timeout_seconds",
+          "type": "INT",
+          "widget": {
+            "name": "timeout_seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_retries",
+          "name": "max_retries",
+          "type": "INT",
+          "widget": {
+            "name": "max_retries"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 57
+        },
+        {
+          "localized_name": "hf_token",
+          "name": "hf_token",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "hf_token"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "thinking_tag",
+          "name": "thinking_tag",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "thinking_tag"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt_preset",
+          "name": "prompt_preset",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "prompt_preset"
+          }
+        },
+        {
+          "localized_name": "output_format",
+          "name": "output_format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "output_format"
+          }
+        },
+        {
+          "localized_name": "web_context",
+          "name": "web_context",
+          "type": "STRING",
+          "link": 79
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            52
+          ]
+        },
+        {
+          "localized_name": "thinking",
+          "name": "thinking",
+          "type": "STRING",
+          "links": [
+            53
+          ]
+        },
+        {
+          "localized_name": "spec_info",
+          "name": "spec_info",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "🤗 HF Inference Providers (Cloud Serverless)",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "HFServerlessInference",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "prompt": true,
+            "system_prompt": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "👁️ moonshotai/Kimi-K3.1-Pro [Vision]",
+        "",
+        "",
+        "You are an award-winning Film Director and Master Cinematographer. Analyze storyboard keyframes and generate comprehensive cinematography specifications and video synthesis prompts.",
+        "auto",
+        "",
+        0.6,
+        4096,
+        0.95,
+        90,
+        2,
+        "",
+        "think",
+        "MiniMax H3 Base (T2VA / I2VA / FL2VA / L2VA)",
+        "Production Brief + Final Prompt (Markdown)"
+      ],
+      "widgets_values_named": {
+        "model_id": "👁️ moonshotai/Kimi-K3.1-Pro [Vision]",
+        "custom_model_id": "",
+        "prompt": "",
+        "system_prompt": "You are an award-winning Film Director and Master Cinematographer. Analyze storyboard keyframes and generate comprehensive cinematography specifications and video synthesis prompts.",
+        "provider": "auto",
+        "custom_provider": "",
+        "temperature": 0.6,
+        "max_tokens": 4096,
+        "top_p": 0.95,
+        "timeout_seconds": 90,
+        "max_retries": 2,
+        "hf_token": "",
+        "thinking_tag": "think",
+        "prompt_preset": "MiniMax H3 Base (T2VA / I2VA / FL2VA / L2VA)",
+        "output_format": "Production Brief + Final Prompt (Markdown)"
+      },
+      "color": "#1f3a52",
+      "bgcolor": "#132332"
+    },
+    {
+      "id": 40,
+      "type": "ComfyLLMPreviewText",
+      "pos": [
+        60.0,
+        -320.0
+      ],
+      "size": [
+        597.8461538461538,
+        980.9230769230767
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "shape": 7,
+          "type": "STRING",
+          "link": 52
+        },
+        {
+          "localized_name": "cached_text",
+          "name": "cached_text",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "cached_text"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "title"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "👁️ Master Cinematography Script & Prompt",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "As your Director and Cinematographer, I have analyzed the narrative arc presented by these three keyframes. We are not looking at a literal progression of time, but a **dream-logic metamorphosis**. We are transitioning from the \"External/Physical World\" (the beach) to the \"Internal/Subconscious World\" (the forest). \n\nThe challenge is the clothing and environment shift. To make this seamless for the MiniMax-H3 engine, we will treat the transition as a **volumetric light-morph**, where the sunlight of the beach expands and \"thickens\" into the god rays of the forest, carrying the subject's identity through the change in attire.\n\n### 1. 📋 Multi-Beat Cinematography Specs\n\n| Feature | **Beat 1: The Awakening (Img 1)** | **Beat 2: The Metamorphosis (Img 2)** | **Beat 3: The Revelation (Img 3)** |\n| :--- | :--- | :--- | :--- |\n| **Camera Motion** | Slow, steady Dolly-In (Push-in). | Continuous forward momentum; slight handheld micro-jitter for organic feel. | Tightening Close-Up; steady, hypnotic push-in. |\n| **Lens / Focal Length** | 35mm Anamorphic (Wide-Medium). | 50mm Anamorphic (Medium). | 85mm Anamorphic (Tight Close-Up). |\n| **Depth of Field** | Shallow; soft bokeh on ocean waves. | Extremely shallow; creamy, oval anamorphic bokeh in forest foliage. | Macro-shallow; focus locked strictly on the iris. |\n| **Lighting Dynamics** | Natural Golden Hour; soft, wrap-around sunlight. | High-contrast Volumetric Lighting; heavy \"God Rays\" (Tyndall effect). | Intense Rim Lighting; backlit hair; soft, ethereal facial fill. |\n\n---\n\n### 2. 🎭 Progressive Subject Dynamics & Continuity Physics\n\n*   **Character Identity:** The facial structure, eye color, and hair texture must remain constant. The \"soul\" of the character is the anchor.\n*   **The Morph (Clothing/Environment):** We will not use a hard cut. Instead, as the camera pushes in, a \"mist\" or \"shimmer\" of light will pass over her. As the light passes, the white linen texture of the romper will \"bleed\" into the heavy, light-absorbing emerald velvet of the dress.\n*   **Gaze Vector & Expression:**\n    *   **Img 1 $\\rightarrow$ Img 2:** Eyes move from direct contact $\\rightarrow$ looking upward toward the light source (searching/transcendental).\n    *   **Img 2 $\\rightarrow$ Img 3:** Eyes move from upward $\\rightarrow$ slow, intentional return to the lens (confrontational/intimate).\n*   **Atmospheric Physics:** We will introduce \"micro-particulates\" (floating dust/mist) that act as the visual bridge between the salt spray of the beach and the forest humidity.\n\n---\n\n### 3. 🎬 Master Continuous Transition Prompt (MiniMax-H3 Optimized)\n\n**Note:** *This prompt is designed for the FL2VA (First-to-Last Frame) mode to ensure the video begins with Image 1 and concludes with the emotional intensity of Image 3.*\n\n**Prompt:**\n\n[FL2VA]\n**Subject Definition:** A beautiful young woman with long flowing brunette hair and soulful eyes. \n**Visual Style:** High-end cinematic film, shot on 35mm Anamorphic lenses, heavy volumetric lighting, ethereal dream-sequence aesthetic, 2K resolution, 24fps.\n\n**Integrated Multimodal Description:**\n[0s-3s] Start from Image 1. A medium shot of the woman standing on a sun-drenched beach during golden hour, wearing a white linen romper and layered gold necklaces. The camera performs a slow, steady cinematic dolly-in. The ocean waves move gently in the soft-focus background. Her expression is calm and pensive.\n[3s-6s] Transition beat: As the camera pushes in, a swirl of ethereal mist and golden light particles sweeps across the frame. Through this volumetric light-morph, the beach environment seamlessly dissolves into a lush, misty ancient forest. The woman's white romper morphs fluidly into a deep emerald green velvet slip dress. She turns her head into a side profile (matching Image 2), gazing upward toward the brilliant god rays piercing through the canopy.\n[6s-10s] Climax beat: The camera continues a tight, hypnotic push-in toward her face (matching Image 3). The forest light becomes more intense, creating a glowing rim light on her hair. She slowly turns her gaze from the sky back to the camera lens, making intense, direct, and soulful eye contact. The background becomes a creamy, bokeh-rich blur of green and gold.\n\n**Overall Soundscape:** \nThe sound of gentle ocean waves and salt wind [0s-3s] seamlessly cross-fades into the immersive sounds of a quiet forest: distant birdsong, rustling leaves, and the soft hum of wind through trees [3s-10s]. Subtle, high-frequency atmospheric shimmering sounds during the morph.\n\n**Non-diegetic Music:** \nA cinematic, ethereal ambient swell. Starts with a single, soft piano note [0s], building into a lush, orchestral string crescendo with a dreamlike, transcendental quality that peaks at the moment of eye contact [10s].",
+        "As your Director and Cinematographer, I have analyzed the narrative arc presented by these three keyframes. We are not looking at a literal progression of time, but a **dream-logic metamorphosis**. We are transitioning from the \"External/Physical World\" (the beach) to the \"Internal/Subconscious World\" (the forest). \n\nThe challenge is the clothing and environment shift. To make this seamless for the MiniMax-H3 engine, we will treat the transition as a **volumetric light-morph**, where the sunlight of the beach expands and \"thickens\" into the god rays of the forest, carrying the subject's identity through the change in attire.\n\n### 1. 📋 Multi-Beat Cinematography Specs\n\n| Feature | **Beat 1: The Awakening (Img 1)** | **Beat 2: The Metamorphosis (Img 2)** | **Beat 3: The Revelation (Img 3)** |\n| :--- | :--- | :--- | :--- |\n| **Camera Motion** | Slow, steady Dolly-In (Push-in). | Continuous forward momentum; slight handheld micro-jitter for organic feel. | Tightening Close-Up; steady, hypnotic push-in. |\n| **Lens / Focal Length** | 35mm Anamorphic (Wide-Medium). | 50mm Anamorphic (Medium). | 85mm Anamorphic (Tight Close-Up). |\n| **Depth of Field** | Shallow; soft bokeh on ocean waves. | Extremely shallow; creamy, oval anamorphic bokeh in forest foliage. | Macro-shallow; focus locked strictly on the iris. |\n| **Lighting Dynamics** | Natural Golden Hour; soft, wrap-around sunlight. | High-contrast Volumetric Lighting; heavy \"God Rays\" (Tyndall effect). | Intense Rim Lighting; backlit hair; soft, ethereal facial fill. |\n\n---\n\n### 2. 🎭 Progressive Subject Dynamics & Continuity Physics\n\n*   **Character Identity:** The facial structure, eye color, and hair texture must remain constant. The \"soul\" of the character is the anchor.\n*   **The Morph (Clothing/Environment):** We will not use a hard cut. Instead, as the camera pushes in, a \"mist\" or \"shimmer\" of light will pass over her. As the light passes, the white linen texture of the romper will \"bleed\" into the heavy, light-absorbing emerald velvet of the dress.\n*   **Gaze Vector & Expression:**\n    *   **Img 1 $\\rightarrow$ Img 2:** Eyes move from direct contact $\\rightarrow$ looking upward toward the light source (searching/transcendental).\n    *   **Img 2 $\\rightarrow$ Img 3:** Eyes move from upward $\\rightarrow$ slow, intentional return to the lens (confrontational/intimate).\n*   **Atmospheric Physics:** We will introduce \"micro-particulates\" (floating dust/mist) that act as the visual bridge between the salt spray of the beach and the forest humidity.\n\n---\n\n### 3. 🎬 Master Continuous Transition Prompt (MiniMax-H3 Optimized)\n\n**Note:** *This prompt is designed for the FL2VA (First-to-Last Frame) mode to ensure the video begins with Image 1 and concludes with the emotional intensity of Image 3.*\n\n**Prompt:**\n\n[FL2VA]\n**Subject Definition:** A beautiful young woman with long flowing brunette hair and soulful eyes. \n**Visual Style:** High-end cinematic film, shot on 35mm Anamorphic lenses, heavy volumetric lighting, ethereal dream-sequence aesthetic, 2K resolution, 24fps.\n\n**Integrated Multimodal Description:**\n[0s-3s] Start from Image 1. A medium shot of the woman standing on a sun-drenched beach during golden hour, wearing a white linen romper and layered gold necklaces. The camera performs a slow, steady cinematic dolly-in. The ocean waves move gently in the soft-focus background. Her expression is calm and pensive.\n[3s-6s] Transition beat: As the camera pushes in, a swirl of ethereal mist and golden light particles sweeps across the frame. Through this volumetric light-morph, the beach environment seamlessly dissolves into a lush, misty ancient forest. The woman's white romper morphs fluidly into a deep emerald green velvet slip dress. She turns her head into a side profile (matching Image 2), gazing upward toward the brilliant god rays piercing through the canopy.\n[6s-10s] Climax beat: The camera continues a tight, hypnotic push-in toward her face (matching Image 3). The forest light becomes more intense, creating a glowing rim light on her hair. She slowly turns her gaze from the sky back to the camera lens, making intense, direct, and soulful eye contact. The background becomes a creamy, bokeh-rich blur of green and gold.\n\n**Overall Soundscape:** \nThe sound of gentle ocean waves and salt wind [0s-3s] seamlessly cross-fades into the immersive sounds of a quiet forest: distant birdsong, rustling leaves, and the soft hum of wind through trees [3s-10s]. Subtle, high-frequency atmospheric shimmering sounds during the morph.\n\n**Non-diegetic Music:** \nA cinematic, ethereal ambient swell. Starts with a single, soft piano note [0s], building into a lush, orchestral string crescendo with a dreamlike, transcendental quality that peaks at the moment of eye contact [10s].",
+        "As your Director and Cinematographer, I have analyzed the narrative arc presented by these three keyframes. We are not looking at a literal progression of time, but a **dream-logic metamorphosis**. We are transitioning from the \"External/Physical World\" (the beach) to the \"Internal/Subconscious World\" (the forest). \n\nThe challenge is the clothing and environment shift. To make this seamless for the MiniMax-H3 engine, we will treat the transition as a **volumetric light-morph**, where the sunlight of the beach expands and \"thickens\" into the god rays of the forest, carrying the subject's identity through the change in attire.\n\n### 1. 📋 Multi-Beat Cinematography Specs\n\n| Feature | **Beat 1: The Awakening (Img 1)** | **Beat 2: The Metamorphosis (Img 2)** | **Beat 3: The Revelation (Img 3)** |\n| :--- | :--- | :--- | :--- |\n| **Camera Motion** | Slow, steady Dolly-In (Push-in). | Continuous forward momentum; slight handheld micro-jitter for organic feel. | Tightening Close-Up; steady, hypnotic push-in. |\n| **Lens / Focal Length** | 35mm Anamorphic (Wide-Medium). | 50mm Anamorphic (Medium). | 85mm Anamorphic (Tight Close-Up). |\n| **Depth of Field** | Shallow; soft bokeh on ocean waves. | Extremely shallow; creamy, oval anamorphic bokeh in forest foliage. | Macro-shallow; focus locked strictly on the iris. |\n| **Lighting Dynamics** | Natural Golden Hour; soft, wrap-around sunlight. | High-contrast Volumetric Lighting; heavy \"God Rays\" (Tyndall effect). | Intense Rim Lighting; backlit hair; soft, ethereal facial fill. |\n\n---\n\n### 2. 🎭 Progressive Subject Dynamics & Continuity Physics\n\n*   **Character Identity:** The facial structure, eye color, and hair texture must remain constant. The \"soul\" of the character is the anchor.\n*   **The Morph (Clothing/Environment):** We will not use a hard cut. Instead, as the camera pushes in, a \"mist\" or \"shimmer\" of light will pass over her. As the light passes, the white linen texture of the romper will \"bleed\" into the heavy, light-absorbing emerald velvet of the dress.\n*   **Gaze Vector & Expression:**\n    *   **Img 1 $\\rightarrow$ Img 2:** Eyes move from direct contact $\\rightarrow$ looking upward toward the light source (searching/transcendental).\n    *   **Img 2 $\\rightarrow$ Img 3:** Eyes move from upward $\\rightarrow$ slow, intentional return to the lens (confrontational/intimate).\n*   **Atmospheric Physics:** We will introduce \"micro-particulates\" (floating dust/mist) that act as the visual bridge between the salt spray of the beach and the forest humidity.\n\n---\n\n### 3. 🎬 Master Continuous Transition Prompt (MiniMax-H3 Optimized)\n\n**Note:** *This prompt is designed for the FL2VA (First-to-Last Frame) mode to ensure the video begins with Image 1 and concludes with the emotional intensity of Image 3.*\n\n**Prompt:**\n\n[FL2VA]\n**Subject Definition:** A beautiful young woman with long flowing brunette hair and soulful eyes. \n**Visual Style:** High-end cinematic film, shot on 35mm Anamorphic lenses, heavy volumetric lighting, ethereal dream-sequence aesthetic, 2K resolution, 24fps.\n\n**Integrated Multimodal Description:**\n[0s-3s] Start from Image 1. A medium shot of the woman standing on a sun-drenched beach during golden hour, wearing a white linen romper and layered gold necklaces. The camera performs a slow, steady cinematic dolly-in. The ocean waves move gently in the soft-focus background. Her expression is calm and pensive.\n[3s-6s] Transition beat: As the camera pushes in, a swirl of ethereal mist and golden light particles sweeps across the frame. Through this volumetric light-morph, the beach environment seamlessly dissolves into a lush, misty ancient forest. The woman's white romper morphs fluidly into a deep emerald green velvet slip dress. She turns her head into a side profile (matching Image 2), gazing upward toward the brilliant god rays piercing through the canopy.\n[6s-10s] Climax beat: The camera continues a tight, hypnotic push-in toward her face (matching Image 3). The forest light becomes more intense, creating a glowing rim light on her hair. She slowly turns her gaze from the sky back to the camera lens, making intense, direct, and soulful eye contact. The background becomes a creamy, bokeh-rich blur of green and gold.\n\n**Overall Soundscape:** \nThe sound of gentle ocean waves and salt wind [0s-3s] seamlessly cross-fades into the immersive sounds of a quiet forest: distant birdsong, rustling leaves, and the soft hum of wind through trees [3s-10s]. Subtle, high-frequency atmospheric shimmering sounds during the morph.\n\n**Non-diegetic Music:** \nA cinematic, ethereal ambient swell. Starts with a single, soft piano note [0s], building into a lush, orchestral string crescendo with a dreamlike, transcendental quality that peaks at the moment of eye contact [10s]."
+      ],
+      "widgets_values_named": {
+        "cached_text": "As your Director and Cinematographer, I have analyzed the narrative arc presented by these three keyframes. We are not looking at a literal progression of time, but a **dream-logic metamorphosis**. We are transitioning from the \"External/Physical World\" (the beach) to the \"Internal/Subconscious World\" (the forest). \n\nThe challenge is the clothing and environment shift. To make this seamless for the MiniMax-H3 engine, we will treat the transition as a **volumetric light-morph**, where the sunlight of the beach expands and \"thickens\" into the god rays of the forest, carrying the subject's identity through the change in attire.\n\n### 1. 📋 Multi-Beat Cinematography Specs\n\n| Feature | **Beat 1: The Awakening (Img 1)** | **Beat 2: The Metamorphosis (Img 2)** | **Beat 3: The Revelation (Img 3)** |\n| :--- | :--- | :--- | :--- |\n| **Camera Motion** | Slow, steady Dolly-In (Push-in). | Continuous forward momentum; slight handheld micro-jitter for organic feel. | Tightening Close-Up; steady, hypnotic push-in. |\n| **Lens / Focal Length** | 35mm Anamorphic (Wide-Medium). | 50mm Anamorphic (Medium). | 85mm Anamorphic (Tight Close-Up). |\n| **Depth of Field** | Shallow; soft bokeh on ocean waves. | Extremely shallow; creamy, oval anamorphic bokeh in forest foliage. | Macro-shallow; focus locked strictly on the iris. |\n| **Lighting Dynamics** | Natural Golden Hour; soft, wrap-around sunlight. | High-contrast Volumetric Lighting; heavy \"God Rays\" (Tyndall effect). | Intense Rim Lighting; backlit hair; soft, ethereal facial fill. |\n\n---\n\n### 2. 🎭 Progressive Subject Dynamics & Continuity Physics\n\n*   **Character Identity:** The facial structure, eye color, and hair texture must remain constant. The \"soul\" of the character is the anchor.\n*   **The Morph (Clothing/Environment):** We will not use a hard cut. Instead, as the camera pushes in, a \"mist\" or \"shimmer\" of light will pass over her. As the light passes, the white linen texture of the romper will \"bleed\" into the heavy, light-absorbing emerald velvet of the dress.\n*   **Gaze Vector & Expression:**\n    *   **Img 1 $\\rightarrow$ Img 2:** Eyes move from direct contact $\\rightarrow$ looking upward toward the light source (searching/transcendental).\n    *   **Img 2 $\\rightarrow$ Img 3:** Eyes move from upward $\\rightarrow$ slow, intentional return to the lens (confrontational/intimate).\n*   **Atmospheric Physics:** We will introduce \"micro-particulates\" (floating dust/mist) that act as the visual bridge between the salt spray of the beach and the forest humidity.\n\n---\n\n### 3. 🎬 Master Continuous Transition Prompt (MiniMax-H3 Optimized)\n\n**Note:** *This prompt is designed for the FL2VA (First-to-Last Frame) mode to ensure the video begins with Image 1 and concludes with the emotional intensity of Image 3.*\n\n**Prompt:**\n\n[FL2VA]\n**Subject Definition:** A beautiful young woman with long flowing brunette hair and soulful eyes. \n**Visual Style:** High-end cinematic film, shot on 35mm Anamorphic lenses, heavy volumetric lighting, ethereal dream-sequence aesthetic, 2K resolution, 24fps.\n\n**Integrated Multimodal Description:**\n[0s-3s] Start from Image 1. A medium shot of the woman standing on a sun-drenched beach during golden hour, wearing a white linen romper and layered gold necklaces. The camera performs a slow, steady cinematic dolly-in. The ocean waves move gently in the soft-focus background. Her expression is calm and pensive.\n[3s-6s] Transition beat: As the camera pushes in, a swirl of ethereal mist and golden light particles sweeps across the frame. Through this volumetric light-morph, the beach environment seamlessly dissolves into a lush, misty ancient forest. The woman's white romper morphs fluidly into a deep emerald green velvet slip dress. She turns her head into a side profile (matching Image 2), gazing upward toward the brilliant god rays piercing through the canopy.\n[6s-10s] Climax beat: The camera continues a tight, hypnotic push-in toward her face (matching Image 3). The forest light becomes more intense, creating a glowing rim light on her hair. She slowly turns her gaze from the sky back to the camera lens, making intense, direct, and soulful eye contact. The background becomes a creamy, bokeh-rich blur of green and gold.\n\n**Overall Soundscape:** \nThe sound of gentle ocean waves and salt wind [0s-3s] seamlessly cross-fades into the immersive sounds of a quiet forest: distant birdsong, rustling leaves, and the soft hum of wind through trees [3s-10s]. Subtle, high-frequency atmospheric shimmering sounds during the morph.\n\n**Non-diegetic Music:** \nA cinematic, ethereal ambient swell. Starts with a single, soft piano note [0s], building into a lush, orchestral string crescendo with a dreamlike, transcendental quality that peaks at the moment of eye contact [10s].",
+        "title": "As your Director and Cinematographer, I have analyzed the narrative arc presented by these three keyframes. We are not looking at a literal progression of time, but a **dream-logic metamorphosis**. We are transitioning from the \"External/Physical World\" (the beach) to the \"Internal/Subconscious World\" (the forest). \n\nThe challenge is the clothing and environment shift. To make this seamless for the MiniMax-H3 engine, we will treat the transition as a **volumetric light-morph**, where the sunlight of the beach expands and \"thickens\" into the god rays of the forest, carrying the subject's identity through the change in attire.\n\n### 1. 📋 Multi-Beat Cinematography Specs\n\n| Feature | **Beat 1: The Awakening (Img 1)** | **Beat 2: The Metamorphosis (Img 2)** | **Beat 3: The Revelation (Img 3)** |\n| :--- | :--- | :--- | :--- |\n| **Camera Motion** | Slow, steady Dolly-In (Push-in). | Continuous forward momentum; slight handheld micro-jitter for organic feel. | Tightening Close-Up; steady, hypnotic push-in. |\n| **Lens / Focal Length** | 35mm Anamorphic (Wide-Medium). | 50mm Anamorphic (Medium). | 85mm Anamorphic (Tight Close-Up). |\n| **Depth of Field** | Shallow; soft bokeh on ocean waves. | Extremely shallow; creamy, oval anamorphic bokeh in forest foliage. | Macro-shallow; focus locked strictly on the iris. |\n| **Lighting Dynamics** | Natural Golden Hour; soft, wrap-around sunlight. | High-contrast Volumetric Lighting; heavy \"God Rays\" (Tyndall effect). | Intense Rim Lighting; backlit hair; soft, ethereal facial fill. |\n\n---\n\n### 2. 🎭 Progressive Subject Dynamics & Continuity Physics\n\n*   **Character Identity:** The facial structure, eye color, and hair texture must remain constant. The \"soul\" of the character is the anchor.\n*   **The Morph (Clothing/Environment):** We will not use a hard cut. Instead, as the camera pushes in, a \"mist\" or \"shimmer\" of light will pass over her. As the light passes, the white linen texture of the romper will \"bleed\" into the heavy, light-absorbing emerald velvet of the dress.\n*   **Gaze Vector & Expression:**\n    *   **Img 1 $\\rightarrow$ Img 2:** Eyes move from direct contact $\\rightarrow$ looking upward toward the light source (searching/transcendental).\n    *   **Img 2 $\\rightarrow$ Img 3:** Eyes move from upward $\\rightarrow$ slow, intentional return to the lens (confrontational/intimate).\n*   **Atmospheric Physics:** We will introduce \"micro-particulates\" (floating dust/mist) that act as the visual bridge between the salt spray of the beach and the forest humidity.\n\n---\n\n### 3. 🎬 Master Continuous Transition Prompt (MiniMax-H3 Optimized)\n\n**Note:** *This prompt is designed for the FL2VA (First-to-Last Frame) mode to ensure the video begins with Image 1 and concludes with the emotional intensity of Image 3.*\n\n**Prompt:**\n\n[FL2VA]\n**Subject Definition:** A beautiful young woman with long flowing brunette hair and soulful eyes. \n**Visual Style:** High-end cinematic film, shot on 35mm Anamorphic lenses, heavy volumetric lighting, ethereal dream-sequence aesthetic, 2K resolution, 24fps.\n\n**Integrated Multimodal Description:**\n[0s-3s] Start from Image 1. A medium shot of the woman standing on a sun-drenched beach during golden hour, wearing a white linen romper and layered gold necklaces. The camera performs a slow, steady cinematic dolly-in. The ocean waves move gently in the soft-focus background. Her expression is calm and pensive.\n[3s-6s] Transition beat: As the camera pushes in, a swirl of ethereal mist and golden light particles sweeps across the frame. Through this volumetric light-morph, the beach environment seamlessly dissolves into a lush, misty ancient forest. The woman's white romper morphs fluidly into a deep emerald green velvet slip dress. She turns her head into a side profile (matching Image 2), gazing upward toward the brilliant god rays piercing through the canopy.\n[6s-10s] Climax beat: The camera continues a tight, hypnotic push-in toward her face (matching Image 3). The forest light becomes more intense, creating a glowing rim light on her hair. She slowly turns her gaze from the sky back to the camera lens, making intense, direct, and soulful eye contact. The background becomes a creamy, bokeh-rich blur of green and gold.\n\n**Overall Soundscape:** \nThe sound of gentle ocean waves and salt wind [0s-3s] seamlessly cross-fades into the immersive sounds of a quiet forest: distant birdsong, rustling leaves, and the soft hum of wind through trees [3s-10s]. Subtle, high-frequency atmospheric shimmering sounds during the morph.\n\n**Non-diegetic Music:** \nA cinematic, ethereal ambient swell. Starts with a single, soft piano note [0s], building into a lush, orchestral string crescendo with a dreamlike, transcendental quality that peaks at the moment of eye contact [10s].",
+        "llm_preview": "As your Director and Cinematographer, I have analyzed the narrative arc presented by these three keyframes. We are not looking at a literal progression of time, but a **dream-logic metamorphosis**. We are transitioning from the \"External/Physical World\" (the beach) to the \"Internal/Subconscious World\" (the forest). \n\nThe challenge is the clothing and environment shift. To make this seamless for the MiniMax-H3 engine, we will treat the transition as a **volumetric light-morph**, where the sunlight of the beach expands and \"thickens\" into the god rays of the forest, carrying the subject's identity through the change in attire.\n\n### 1. 📋 Multi-Beat Cinematography Specs\n\n| Feature | **Beat 1: The Awakening (Img 1)** | **Beat 2: The Metamorphosis (Img 2)** | **Beat 3: The Revelation (Img 3)** |\n| :--- | :--- | :--- | :--- |\n| **Camera Motion** | Slow, steady Dolly-In (Push-in). | Continuous forward momentum; slight handheld micro-jitter for organic feel. | Tightening Close-Up; steady, hypnotic push-in. |\n| **Lens / Focal Length** | 35mm Anamorphic (Wide-Medium). | 50mm Anamorphic (Medium). | 85mm Anamorphic (Tight Close-Up). |\n| **Depth of Field** | Shallow; soft bokeh on ocean waves. | Extremely shallow; creamy, oval anamorphic bokeh in forest foliage. | Macro-shallow; focus locked strictly on the iris. |\n| **Lighting Dynamics** | Natural Golden Hour; soft, wrap-around sunlight. | High-contrast Volumetric Lighting; heavy \"God Rays\" (Tyndall effect). | Intense Rim Lighting; backlit hair; soft, ethereal facial fill. |\n\n---\n\n### 2. 🎭 Progressive Subject Dynamics & Continuity Physics\n\n*   **Character Identity:** The facial structure, eye color, and hair texture must remain constant. The \"soul\" of the character is the anchor.\n*   **The Morph (Clothing/Environment):** We will not use a hard cut. Instead, as the camera pushes in, a \"mist\" or \"shimmer\" of light will pass over her. As the light passes, the white linen texture of the romper will \"bleed\" into the heavy, light-absorbing emerald velvet of the dress.\n*   **Gaze Vector & Expression:**\n    *   **Img 1 $\\rightarrow$ Img 2:** Eyes move from direct contact $\\rightarrow$ looking upward toward the light source (searching/transcendental).\n    *   **Img 2 $\\rightarrow$ Img 3:** Eyes move from upward $\\rightarrow$ slow, intentional return to the lens (confrontational/intimate).\n*   **Atmospheric Physics:** We will introduce \"micro-particulates\" (floating dust/mist) that act as the visual bridge between the salt spray of the beach and the forest humidity.\n\n---\n\n### 3. 🎬 Master Continuous Transition Prompt (MiniMax-H3 Optimized)\n\n**Note:** *This prompt is designed for the FL2VA (First-to-Last Frame) mode to ensure the video begins with Image 1 and concludes with the emotional intensity of Image 3.*\n\n**Prompt:**\n\n[FL2VA]\n**Subject Definition:** A beautiful young woman with long flowing brunette hair and soulful eyes. \n**Visual Style:** High-end cinematic film, shot on 35mm Anamorphic lenses, heavy volumetric lighting, ethereal dream-sequence aesthetic, 2K resolution, 24fps.\n\n**Integrated Multimodal Description:**\n[0s-3s] Start from Image 1. A medium shot of the woman standing on a sun-drenched beach during golden hour, wearing a white linen romper and layered gold necklaces. The camera performs a slow, steady cinematic dolly-in. The ocean waves move gently in the soft-focus background. Her expression is calm and pensive.\n[3s-6s] Transition beat: As the camera pushes in, a swirl of ethereal mist and golden light particles sweeps across the frame. Through this volumetric light-morph, the beach environment seamlessly dissolves into a lush, misty ancient forest. The woman's white romper morphs fluidly into a deep emerald green velvet slip dress. She turns her head into a side profile (matching Image 2), gazing upward toward the brilliant god rays piercing through the canopy.\n[6s-10s] Climax beat: The camera continues a tight, hypnotic push-in toward her face (matching Image 3). The forest light becomes more intense, creating a glowing rim light on her hair. She slowly turns her gaze from the sky back to the camera lens, making intense, direct, and soulful eye contact. The background becomes a creamy, bokeh-rich blur of green and gold.\n\n**Overall Soundscape:** \nThe sound of gentle ocean waves and salt wind [0s-3s] seamlessly cross-fades into the immersive sounds of a quiet forest: distant birdsong, rustling leaves, and the soft hum of wind through trees [3s-10s]. Subtle, high-frequency atmospheric shimmering sounds during the morph.\n\n**Non-diegetic Music:** \nA cinematic, ethereal ambient swell. Starts with a single, soft piano note [0s], building into a lush, orchestral string crescendo with a dreamlike, transcendental quality that peaks at the moment of eye contact [10s]."
+      },
+      "color": "#1f3a52",
+      "bgcolor": "#132332",
+      "_previewText": "As your Director and Cinematographer, I have analyzed the narrative arc presented by these three keyframes. We are not looking at a literal progression of time, but a **dream-logic metamorphosis**. We are transitioning from the \"External/Physical World\" (the beach) to the \"Internal/Subconscious World\" (the forest). \n\nThe challenge is the clothing and environment shift. To make this seamless for the MiniMax-H3 engine, we will treat the transition as a **volumetric light-morph**, where the sunlight of the beach expands and \"thickens\" into the god rays of the forest, carrying the subject's identity through the change in attire.\n\n### 1. 📋 Multi-Beat Cinematography Specs\n\n| Feature | **Beat 1: The Awakening (Img 1)** | **Beat 2: The Metamorphosis (Img 2)** | **Beat 3: The Revelation (Img 3)** |\n| :--- | :--- | :--- | :--- |\n| **Camera Motion** | Slow, steady Dolly-In (Push-in). | Continuous forward momentum; slight handheld micro-jitter for organic feel. | Tightening Close-Up; steady, hypnotic push-in. |\n| **Lens / Focal Length** | 35mm Anamorphic (Wide-Medium). | 50mm Anamorphic (Medium). | 85mm Anamorphic (Tight Close-Up). |\n| **Depth of Field** | Shallow; soft bokeh on ocean waves. | Extremely shallow; creamy, oval anamorphic bokeh in forest foliage. | Macro-shallow; focus locked strictly on the iris. |\n| **Lighting Dynamics** | Natural Golden Hour; soft, wrap-around sunlight. | High-contrast Volumetric Lighting; heavy \"God Rays\" (Tyndall effect). | Intense Rim Lighting; backlit hair; soft, ethereal facial fill. |\n\n---\n\n### 2. 🎭 Progressive Subject Dynamics & Continuity Physics\n\n*   **Character Identity:** The facial structure, eye color, and hair texture must remain constant. The \"soul\" of the character is the anchor.\n*   **The Morph (Clothing/Environment):** We will not use a hard cut. Instead, as the camera pushes in, a \"mist\" or \"shimmer\" of light will pass over her. As the light passes, the white linen texture of the romper will \"bleed\" into the heavy, light-absorbing emerald velvet of the dress.\n*   **Gaze Vector & Expression:**\n    *   **Img 1 $\\rightarrow$ Img 2:** Eyes move from direct contact $\\rightarrow$ looking upward toward the light source (searching/transcendental).\n    *   **Img 2 $\\rightarrow$ Img 3:** Eyes move from upward $\\rightarrow$ slow, intentional return to the lens (confrontational/intimate).\n*   **Atmospheric Physics:** We will introduce \"micro-particulates\" (floating dust/mist) that act as the visual bridge between the salt spray of the beach and the forest humidity.\n\n---\n\n### 3. 🎬 Master Continuous Transition Prompt (MiniMax-H3 Optimized)\n\n**Note:** *This prompt is designed for the FL2VA (First-to-Last Frame) mode to ensure the video begins with Image 1 and concludes with the emotional intensity of Image 3.*\n\n**Prompt:**\n\n[FL2VA]\n**Subject Definition:** A beautiful young woman with long flowing brunette hair and soulful eyes. \n**Visual Style:** High-end cinematic film, shot on 35mm Anamorphic lenses, heavy volumetric lighting, ethereal dream-sequence aesthetic, 2K resolution, 24fps.\n\n**Integrated Multimodal Description:**\n[0s-3s] Start from Image 1. A medium shot of the woman standing on a sun-drenched beach during golden hour, wearing a white linen romper and layered gold necklaces. The camera performs a slow, steady cinematic dolly-in. The ocean waves move gently in the soft-focus background. Her expression is calm and pensive.\n[3s-6s] Transition beat: As the camera pushes in, a swirl of ethereal mist and golden light particles sweeps across the frame. Through this volumetric light-morph, the beach environment seamlessly dissolves into a lush, misty ancient forest. The woman's white romper morphs fluidly into a deep emerald green velvet slip dress. She turns her head into a side profile (matching Image 2), gazing upward toward the brilliant god rays piercing through the canopy.\n[6s-10s] Climax beat: The camera continues a tight, hypnotic push-in toward her face (matching Image 3). The forest light becomes more intense, creating a glowing rim light on her hair. She slowly turns her gaze from the sky back to the camera lens, making intense, direct, and soulful eye contact. The background becomes a creamy, bokeh-rich blur of green and gold.\n\n**Overall Soundscape:** \nThe sound of gentle ocean waves and salt wind [0s-3s] seamlessly cross-fades into the immersive sounds of a quiet forest: distant birdsong, rustling leaves, and the soft hum of wind through trees [3s-10s]. Subtle, high-frequency atmospheric shimmering sounds during the morph.\n\n**Non-diegetic Music:** \nA cinematic, ethereal ambient swell. Starts with a single, soft piano note [0s], building into a lush, orchestral string crescendo with a dreamlike, transcendental quality that peaks at the moment of eye contact [10s].",
+      "_previewTitle": "Master Cinematography Script & Prompt"
+    },
+    {
+      "id": 45,
+      "type": "ComfyLLMPreviewText",
+      "pos": [
+        700.0,
+        -320.0
+      ],
+      "size": [
+        520,
+        360
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "shape": 7,
+          "type": "STRING",
+          "link": 53
+        },
+        {
+          "localized_name": "cached_text",
+          "name": "cached_text",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "cached_text"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "title"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "👁️ Reasoning & Thinking Trace",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-LLM",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "Award-winning Film Director and Master Cinematographer.\nThree keyframes (Img 1: Beach, standing; Img 2: Forest, side profile, looking up; Img 3: Forest, side profile, looking at camera).\nMiniMax-H3 (I2V/FL2VA mode).\nSeamless cinematic continuous shot, steady camera push-in, anamorphic depth of field, natural atmospheric rain physics (Wait, the user prompt says \"natural atmospheric rain physics\" but the images show a sunny/misty forest. I should interpret \"rain\" as \"atmospheric particles/mist\" or follow the user's specific instruction if they want to *add* rain, but looking at the images, it's more about light rays/god rays. I will incorporate atmospheric moisture/mist to bridge the gap).\n    *   **Keyframes Analysis**:\n        *   *Img 1*: Beach, daylight/golden hour, woman in white romper, gold necklaces, looking at camera, neutral/pensive expression.\n        *   *Img 2*: Forest, dappled sunlight/god rays, woman in dark green velvet dress, side profile, looking up/away, hair blowing, ethereal mood.\n        *   *Img 3*: Forest, similar to Img 2, woman looking directly at camera, intense/emotional gaze.\n        *   *Continuity Challenge*: The outfit changes from a white romper to a dark green velvet dress. The environment changes from a beach to a forest. This is a *surreal/dreamlike* transition. The prompt must handle this \"morphing\" or \"seamless environmental shift\" as a cinematic dream sequence.\n\n    *   *Beat 1 (0s-3s)*: Start with Img 1 (Beach). Camera begins a slow, steady push-in. The subject is static but breathing. The ocean waves are gentle.\n    *   *Beat 2 (3s-6s)*: The transition. The beach environment \"dissolves\" or \"morphs\" through light/mist into the forest. The white romper morphs into the dark green velvet dress. This is the \"Mid-transition\" (Img 2). The subject turns her head from front to side profile, looking up toward the light rays.\n    *   *Beat 3 (6s-10s)*: The climax (Img 3). The camera continues the push-in. The subject turns her gaze from the sky back to the lens. The lighting intensifies (god rays). The emotional peak is the eye contact.\n\n    *   *Camera*: Steady push-in (Dolly in). Anamorphic lens (shallow DOF, oval bokeh).\n    *   *Lens*: 35mm or 50mm Anamorphic.\n    *   *Lighting*:\n        *   Beat 1: Soft golden hour, natural sunlight.\n        *   Beat 2: High-contrast dappled forest light, volumetric god rays.\n        *   Beat 3: Intense backlight, rim lighting on hair, soft facial fill.\n\n    *   *Subject*: Same woman (consistent facial features).\n    *   *Clothing Morph*: White linen/cotton romper $\\rightarrow$ Deep emerald green velvet slip dress.\n    *   *Gaze*: Frontal $\\rightarrow$ Upward/Profile $\\rightarrow$ Frontal/Intense.\n    *   *Environment Morph*: Sandy beach/ocean $\\rightarrow$ Lush, misty forest.\n\n    *   *Structure*: [FL2VA/I2V Mode] $\\rightarrow$ [Subject/Style/Mood] $\\rightarrow$ [Timeline with timestamps] $\\rightarrow$ [Soundscape] $\\rightarrow$ [Non-diegetic music].\n    *   *Note*: Since I have Img 1 and Img 3 (implied as first/last), I will treat this as an FL2VA (First-to-Last) instruction.\n\n    *   *Drafting the Timeline*:\n        *   [0s-3s]: Start from Image 1. A wide-medium shot on a sun-drenched beach. The woman in a white romper stands still. Slow dolly-in.\n        *   [3s-6s]: Transition. The beach sand turns to forest floor through a swirl of mist. Her white clothing morphs into a dark green velvet dress. She turns her head to a side profile (Image 2), looking up at the canopy.\n        *   [6s-10s]: End on Image 3. The camera pushes closer to her face. She turns her eyes back to the camera with an intense, soulful gaze. Volumetric light rays pierce the trees.\n\n    *   *Soundscape*: Waves crashing $\\rightarrow$ Birdsong/Forest ambience $\\rightarrow$ Soft wind through leaves.\n    *   *Music*: Ethereal, cinematic swell, orchestral/ambient.\n\n    *   Check against MiniMax H3 rules: Use timestamps, describe the \"morph,\" specify the sound/music separately.\n    *   Ensure the \"Rain\" instruction from the user is integrated: I'll interpret it as \"ethereal mist and fine atmospheric moisture\" to keep it cinematic and not look like a storm if the images don't support it.\n\n(This matches the provided good response).",
+        "Award-winning Film Director and Master Cinematographer.\nThree keyframes (Img 1: Beach, standing; Img 2: Forest, side profile, looking up; Img 3: Forest, side profile, looking at camera).\nMiniMax-H3 (I2V/FL2VA mode).\nSeamless cinematic continuous shot, steady camera push-in, anamorphic depth of field, natural atmospheric rain physics (Wait, the user prompt says \"natural atmospheric rain physics\" but the images show a sunny/misty forest. I should interpret \"rain\" as \"atmospheric particles/mist\" or follow the user's specific instruction if they want to *add* rain, but looking at the images, it's more about light rays/god rays. I will incorporate atmospheric moisture/mist to bridge the gap).\n    *   **Keyframes Analysis**:\n        *   *Img 1*: Beach, daylight/golden hour, woman in white romper, gold necklaces, looking at camera, neutral/pensive expression.\n        *   *Img 2*: Forest, dappled sunlight/god rays, woman in dark green velvet dress, side profile, looking up/away, hair blowing, ethereal mood.\n        *   *Img 3*: Forest, similar to Img 2, woman looking directly at camera, intense/emotional gaze.\n        *   *Continuity Challenge*: The outfit changes from a white romper to a dark green velvet dress. The environment changes from a beach to a forest. This is a *surreal/dreamlike* transition. The prompt must handle this \"morphing\" or \"seamless environmental shift\" as a cinematic dream sequence.\n\n    *   *Beat 1 (0s-3s)*: Start with Img 1 (Beach). Camera begins a slow, steady push-in. The subject is static but breathing. The ocean waves are gentle.\n    *   *Beat 2 (3s-6s)*: The transition. The beach environment \"dissolves\" or \"morphs\" through light/mist into the forest. The white romper morphs into the dark green velvet dress. This is the \"Mid-transition\" (Img 2). The subject turns her head from front to side profile, looking up toward the light rays.\n    *   *Beat 3 (6s-10s)*: The climax (Img 3). The camera continues the push-in. The subject turns her gaze from the sky back to the lens. The lighting intensifies (god rays). The emotional peak is the eye contact.\n\n    *   *Camera*: Steady push-in (Dolly in). Anamorphic lens (shallow DOF, oval bokeh).\n    *   *Lens*: 35mm or 50mm Anamorphic.\n    *   *Lighting*:\n        *   Beat 1: Soft golden hour, natural sunlight.\n        *   Beat 2: High-contrast dappled forest light, volumetric god rays.\n        *   Beat 3: Intense backlight, rim lighting on hair, soft facial fill.\n\n    *   *Subject*: Same woman (consistent facial features).\n    *   *Clothing Morph*: White linen/cotton romper $\\rightarrow$ Deep emerald green velvet slip dress.\n    *   *Gaze*: Frontal $\\rightarrow$ Upward/Profile $\\rightarrow$ Frontal/Intense.\n    *   *Environment Morph*: Sandy beach/ocean $\\rightarrow$ Lush, misty forest.\n\n    *   *Structure*: [FL2VA/I2V Mode] $\\rightarrow$ [Subject/Style/Mood] $\\rightarrow$ [Timeline with timestamps] $\\rightarrow$ [Soundscape] $\\rightarrow$ [Non-diegetic music].\n    *   *Note*: Since I have Img 1 and Img 3 (implied as first/last), I will treat this as an FL2VA (First-to-Last) instruction.\n\n    *   *Drafting the Timeline*:\n        *   [0s-3s]: Start from Image 1. A wide-medium shot on a sun-drenched beach. The woman in a white romper stands still. Slow dolly-in.\n        *   [3s-6s]: Transition. The beach sand turns to forest floor through a swirl of mist. Her white clothing morphs into a dark green velvet dress. She turns her head to a side profile (Image 2), looking up at the canopy.\n        *   [6s-10s]: End on Image 3. The camera pushes closer to her face. She turns her eyes back to the camera with an intense, soulful gaze. Volumetric light rays pierce the trees.\n\n    *   *Soundscape*: Waves crashing $\\rightarrow$ Birdsong/Forest ambience $\\rightarrow$ Soft wind through leaves.\n    *   *Music*: Ethereal, cinematic swell, orchestral/ambient.\n\n    *   Check against MiniMax H3 rules: Use timestamps, describe the \"morph,\" specify the sound/music separately.\n    *   Ensure the \"Rain\" instruction from the user is integrated: I'll interpret it as \"ethereal mist and fine atmospheric moisture\" to keep it cinematic and not look like a storm if the images don't support it.\n\n(This matches the provided good response).",
+        "Award-winning Film Director and Master Cinematographer.\nThree keyframes (Img 1: Beach, standing; Img 2: Forest, side profile, looking up; Img 3: Forest, side profile, looking at camera).\nMiniMax-H3 (I2V/FL2VA mode).\nSeamless cinematic continuous shot, steady camera push-in, anamorphic depth of field, natural atmospheric rain physics (Wait, the user prompt says \"natural atmospheric rain physics\" but the images show a sunny/misty forest. I should interpret \"rain\" as \"atmospheric particles/mist\" or follow the user's specific instruction if they want to *add* rain, but looking at the images, it's more about light rays/god rays. I will incorporate atmospheric moisture/mist to bridge the gap).\n    *   **Keyframes Analysis**:\n        *   *Img 1*: Beach, daylight/golden hour, woman in white romper, gold necklaces, looking at camera, neutral/pensive expression.\n        *   *Img 2*: Forest, dappled sunlight/god rays, woman in dark green velvet dress, side profile, looking up/away, hair blowing, ethereal mood.\n        *   *Img 3*: Forest, similar to Img 2, woman looking directly at camera, intense/emotional gaze.\n        *   *Continuity Challenge*: The outfit changes from a white romper to a dark green velvet dress. The environment changes from a beach to a forest. This is a *surreal/dreamlike* transition. The prompt must handle this \"morphing\" or \"seamless environmental shift\" as a cinematic dream sequence.\n\n    *   *Beat 1 (0s-3s)*: Start with Img 1 (Beach). Camera begins a slow, steady push-in. The subject is static but breathing. The ocean waves are gentle.\n    *   *Beat 2 (3s-6s)*: The transition. The beach environment \"dissolves\" or \"morphs\" through light/mist into the forest. The white romper morphs into the dark green velvet dress. This is the \"Mid-transition\" (Img 2). The subject turns her head from front to side profile, looking up toward the light rays.\n    *   *Beat 3 (6s-10s)*: The climax (Img 3). The camera continues the push-in. The subject turns her gaze from the sky back to the lens. The lighting intensifies (god rays). The emotional peak is the eye contact.\n\n    *   *Camera*: Steady push-in (Dolly in). Anamorphic lens (shallow DOF, oval bokeh).\n    *   *Lens*: 35mm or 50mm Anamorphic.\n    *   *Lighting*:\n        *   Beat 1: Soft golden hour, natural sunlight.\n        *   Beat 2: High-contrast dappled forest light, volumetric god rays.\n        *   Beat 3: Intense backlight, rim lighting on hair, soft facial fill.\n\n    *   *Subject*: Same woman (consistent facial features).\n    *   *Clothing Morph*: White linen/cotton romper $\\rightarrow$ Deep emerald green velvet slip dress.\n    *   *Gaze*: Frontal $\\rightarrow$ Upward/Profile $\\rightarrow$ Frontal/Intense.\n    *   *Environment Morph*: Sandy beach/ocean $\\rightarrow$ Lush, misty forest.\n\n    *   *Structure*: [FL2VA/I2V Mode] $\\rightarrow$ [Subject/Style/Mood] $\\rightarrow$ [Timeline with timestamps] $\\rightarrow$ [Soundscape] $\\rightarrow$ [Non-diegetic music].\n    *   *Note*: Since I have Img 1 and Img 3 (implied as first/last), I will treat this as an FL2VA (First-to-Last) instruction.\n\n    *   *Drafting the Timeline*:\n        *   [0s-3s]: Start from Image 1. A wide-medium shot on a sun-drenched beach. The woman in a white romper stands still. Slow dolly-in.\n        *   [3s-6s]: Transition. The beach sand turns to forest floor through a swirl of mist. Her white clothing morphs into a dark green velvet dress. She turns her head to a side profile (Image 2), looking up at the canopy.\n        *   [6s-10s]: End on Image 3. The camera pushes closer to her face. She turns her eyes back to the camera with an intense, soulful gaze. Volumetric light rays pierce the trees.\n\n    *   *Soundscape*: Waves crashing $\\rightarrow$ Birdsong/Forest ambience $\\rightarrow$ Soft wind through leaves.\n    *   *Music*: Ethereal, cinematic swell, orchestral/ambient.\n\n    *   Check against MiniMax H3 rules: Use timestamps, describe the \"morph,\" specify the sound/music separately.\n    *   Ensure the \"Rain\" instruction from the user is integrated: I'll interpret it as \"ethereal mist and fine atmospheric moisture\" to keep it cinematic and not look like a storm if the images don't support it.\n\n(This matches the provided good response)."
+      ],
+      "widgets_values_named": {
+        "cached_text": "Award-winning Film Director and Master Cinematographer.\nThree keyframes (Img 1: Beach, standing; Img 2: Forest, side profile, looking up; Img 3: Forest, side profile, looking at camera).\nMiniMax-H3 (I2V/FL2VA mode).\nSeamless cinematic continuous shot, steady camera push-in, anamorphic depth of field, natural atmospheric rain physics (Wait, the user prompt says \"natural atmospheric rain physics\" but the images show a sunny/misty forest. I should interpret \"rain\" as \"atmospheric particles/mist\" or follow the user's specific instruction if they want to *add* rain, but looking at the images, it's more about light rays/god rays. I will incorporate atmospheric moisture/mist to bridge the gap).\n    *   **Keyframes Analysis**:\n        *   *Img 1*: Beach, daylight/golden hour, woman in white romper, gold necklaces, looking at camera, neutral/pensive expression.\n        *   *Img 2*: Forest, dappled sunlight/god rays, woman in dark green velvet dress, side profile, looking up/away, hair blowing, ethereal mood.\n        *   *Img 3*: Forest, similar to Img 2, woman looking directly at camera, intense/emotional gaze.\n        *   *Continuity Challenge*: The outfit changes from a white romper to a dark green velvet dress. The environment changes from a beach to a forest. This is a *surreal/dreamlike* transition. The prompt must handle this \"morphing\" or \"seamless environmental shift\" as a cinematic dream sequence.\n\n    *   *Beat 1 (0s-3s)*: Start with Img 1 (Beach). Camera begins a slow, steady push-in. The subject is static but breathing. The ocean waves are gentle.\n    *   *Beat 2 (3s-6s)*: The transition. The beach environment \"dissolves\" or \"morphs\" through light/mist into the forest. The white romper morphs into the dark green velvet dress. This is the \"Mid-transition\" (Img 2). The subject turns her head from front to side profile, looking up toward the light rays.\n    *   *Beat 3 (6s-10s)*: The climax (Img 3). The camera continues the push-in. The subject turns her gaze from the sky back to the lens. The lighting intensifies (god rays). The emotional peak is the eye contact.\n\n    *   *Camera*: Steady push-in (Dolly in). Anamorphic lens (shallow DOF, oval bokeh).\n    *   *Lens*: 35mm or 50mm Anamorphic.\n    *   *Lighting*:\n        *   Beat 1: Soft golden hour, natural sunlight.\n        *   Beat 2: High-contrast dappled forest light, volumetric god rays.\n        *   Beat 3: Intense backlight, rim lighting on hair, soft facial fill.\n\n    *   *Subject*: Same woman (consistent facial features).\n    *   *Clothing Morph*: White linen/cotton romper $\\rightarrow$ Deep emerald green velvet slip dress.\n    *   *Gaze*: Frontal $\\rightarrow$ Upward/Profile $\\rightarrow$ Frontal/Intense.\n    *   *Environment Morph*: Sandy beach/ocean $\\rightarrow$ Lush, misty forest.\n\n    *   *Structure*: [FL2VA/I2V Mode] $\\rightarrow$ [Subject/Style/Mood] $\\rightarrow$ [Timeline with timestamps] $\\rightarrow$ [Soundscape] $\\rightarrow$ [Non-diegetic music].\n    *   *Note*: Since I have Img 1 and Img 3 (implied as first/last), I will treat this as an FL2VA (First-to-Last) instruction.\n\n    *   *Drafting the Timeline*:\n        *   [0s-3s]: Start from Image 1. A wide-medium shot on a sun-drenched beach. The woman in a white romper stands still. Slow dolly-in.\n        *   [3s-6s]: Transition. The beach sand turns to forest floor through a swirl of mist. Her white clothing morphs into a dark green velvet dress. She turns her head to a side profile (Image 2), looking up at the canopy.\n        *   [6s-10s]: End on Image 3. The camera pushes closer to her face. She turns her eyes back to the camera with an intense, soulful gaze. Volumetric light rays pierce the trees.\n\n    *   *Soundscape*: Waves crashing $\\rightarrow$ Birdsong/Forest ambience $\\rightarrow$ Soft wind through leaves.\n    *   *Music*: Ethereal, cinematic swell, orchestral/ambient.\n\n    *   Check against MiniMax H3 rules: Use timestamps, describe the \"morph,\" specify the sound/music separately.\n    *   Ensure the \"Rain\" instruction from the user is integrated: I'll interpret it as \"ethereal mist and fine atmospheric moisture\" to keep it cinematic and not look like a storm if the images don't support it.\n\n(This matches the provided good response).",
+        "title": "Award-winning Film Director and Master Cinematographer.\nThree keyframes (Img 1: Beach, standing; Img 2: Forest, side profile, looking up; Img 3: Forest, side profile, looking at camera).\nMiniMax-H3 (I2V/FL2VA mode).\nSeamless cinematic continuous shot, steady camera push-in, anamorphic depth of field, natural atmospheric rain physics (Wait, the user prompt says \"natural atmospheric rain physics\" but the images show a sunny/misty forest. I should interpret \"rain\" as \"atmospheric particles/mist\" or follow the user's specific instruction if they want to *add* rain, but looking at the images, it's more about light rays/god rays. I will incorporate atmospheric moisture/mist to bridge the gap).\n    *   **Keyframes Analysis**:\n        *   *Img 1*: Beach, daylight/golden hour, woman in white romper, gold necklaces, looking at camera, neutral/pensive expression.\n        *   *Img 2*: Forest, dappled sunlight/god rays, woman in dark green velvet dress, side profile, looking up/away, hair blowing, ethereal mood.\n        *   *Img 3*: Forest, similar to Img 2, woman looking directly at camera, intense/emotional gaze.\n        *   *Continuity Challenge*: The outfit changes from a white romper to a dark green velvet dress. The environment changes from a beach to a forest. This is a *surreal/dreamlike* transition. The prompt must handle this \"morphing\" or \"seamless environmental shift\" as a cinematic dream sequence.\n\n    *   *Beat 1 (0s-3s)*: Start with Img 1 (Beach). Camera begins a slow, steady push-in. The subject is static but breathing. The ocean waves are gentle.\n    *   *Beat 2 (3s-6s)*: The transition. The beach environment \"dissolves\" or \"morphs\" through light/mist into the forest. The white romper morphs into the dark green velvet dress. This is the \"Mid-transition\" (Img 2). The subject turns her head from front to side profile, looking up toward the light rays.\n    *   *Beat 3 (6s-10s)*: The climax (Img 3). The camera continues the push-in. The subject turns her gaze from the sky back to the lens. The lighting intensifies (god rays). The emotional peak is the eye contact.\n\n    *   *Camera*: Steady push-in (Dolly in). Anamorphic lens (shallow DOF, oval bokeh).\n    *   *Lens*: 35mm or 50mm Anamorphic.\n    *   *Lighting*:\n        *   Beat 1: Soft golden hour, natural sunlight.\n        *   Beat 2: High-contrast dappled forest light, volumetric god rays.\n        *   Beat 3: Intense backlight, rim lighting on hair, soft facial fill.\n\n    *   *Subject*: Same woman (consistent facial features).\n    *   *Clothing Morph*: White linen/cotton romper $\\rightarrow$ Deep emerald green velvet slip dress.\n    *   *Gaze*: Frontal $\\rightarrow$ Upward/Profile $\\rightarrow$ Frontal/Intense.\n    *   *Environment Morph*: Sandy beach/ocean $\\rightarrow$ Lush, misty forest.\n\n    *   *Structure*: [FL2VA/I2V Mode] $\\rightarrow$ [Subject/Style/Mood] $\\rightarrow$ [Timeline with timestamps] $\\rightarrow$ [Soundscape] $\\rightarrow$ [Non-diegetic music].\n    *   *Note*: Since I have Img 1 and Img 3 (implied as first/last), I will treat this as an FL2VA (First-to-Last) instruction.\n\n    *   *Drafting the Timeline*:\n        *   [0s-3s]: Start from Image 1. A wide-medium shot on a sun-drenched beach. The woman in a white romper stands still. Slow dolly-in.\n        *   [3s-6s]: Transition. The beach sand turns to forest floor through a swirl of mist. Her white clothing morphs into a dark green velvet dress. She turns her head to a side profile (Image 2), looking up at the canopy.\n        *   [6s-10s]: End on Image 3. The camera pushes closer to her face. She turns her eyes back to the camera with an intense, soulful gaze. Volumetric light rays pierce the trees.\n\n    *   *Soundscape*: Waves crashing $\\rightarrow$ Birdsong/Forest ambience $\\rightarrow$ Soft wind through leaves.\n    *   *Music*: Ethereal, cinematic swell, orchestral/ambient.\n\n    *   Check against MiniMax H3 rules: Use timestamps, describe the \"morph,\" specify the sound/music separately.\n    *   Ensure the \"Rain\" instruction from the user is integrated: I'll interpret it as \"ethereal mist and fine atmospheric moisture\" to keep it cinematic and not look like a storm if the images don't support it.\n\n(This matches the provided good response).",
+        "llm_preview": "Award-winning Film Director and Master Cinematographer.\nThree keyframes (Img 1: Beach, standing; Img 2: Forest, side profile, looking up; Img 3: Forest, side profile, looking at camera).\nMiniMax-H3 (I2V/FL2VA mode).\nSeamless cinematic continuous shot, steady camera push-in, anamorphic depth of field, natural atmospheric rain physics (Wait, the user prompt says \"natural atmospheric rain physics\" but the images show a sunny/misty forest. I should interpret \"rain\" as \"atmospheric particles/mist\" or follow the user's specific instruction if they want to *add* rain, but looking at the images, it's more about light rays/god rays. I will incorporate atmospheric moisture/mist to bridge the gap).\n    *   **Keyframes Analysis**:\n        *   *Img 1*: Beach, daylight/golden hour, woman in white romper, gold necklaces, looking at camera, neutral/pensive expression.\n        *   *Img 2*: Forest, dappled sunlight/god rays, woman in dark green velvet dress, side profile, looking up/away, hair blowing, ethereal mood.\n        *   *Img 3*: Forest, similar to Img 2, woman looking directly at camera, intense/emotional gaze.\n        *   *Continuity Challenge*: The outfit changes from a white romper to a dark green velvet dress. The environment changes from a beach to a forest. This is a *surreal/dreamlike* transition. The prompt must handle this \"morphing\" or \"seamless environmental shift\" as a cinematic dream sequence.\n\n    *   *Beat 1 (0s-3s)*: Start with Img 1 (Beach). Camera begins a slow, steady push-in. The subject is static but breathing. The ocean waves are gentle.\n    *   *Beat 2 (3s-6s)*: The transition. The beach environment \"dissolves\" or \"morphs\" through light/mist into the forest. The white romper morphs into the dark green velvet dress. This is the \"Mid-transition\" (Img 2). The subject turns her head from front to side profile, looking up toward the light rays.\n    *   *Beat 3 (6s-10s)*: The climax (Img 3). The camera continues the push-in. The subject turns her gaze from the sky back to the lens. The lighting intensifies (god rays). The emotional peak is the eye contact.\n\n    *   *Camera*: Steady push-in (Dolly in). Anamorphic lens (shallow DOF, oval bokeh).\n    *   *Lens*: 35mm or 50mm Anamorphic.\n    *   *Lighting*:\n        *   Beat 1: Soft golden hour, natural sunlight.\n        *   Beat 2: High-contrast dappled forest light, volumetric god rays.\n        *   Beat 3: Intense backlight, rim lighting on hair, soft facial fill.\n\n    *   *Subject*: Same woman (consistent facial features).\n    *   *Clothing Morph*: White linen/cotton romper $\\rightarrow$ Deep emerald green velvet slip dress.\n    *   *Gaze*: Frontal $\\rightarrow$ Upward/Profile $\\rightarrow$ Frontal/Intense.\n    *   *Environment Morph*: Sandy beach/ocean $\\rightarrow$ Lush, misty forest.\n\n    *   *Structure*: [FL2VA/I2V Mode] $\\rightarrow$ [Subject/Style/Mood] $\\rightarrow$ [Timeline with timestamps] $\\rightarrow$ [Soundscape] $\\rightarrow$ [Non-diegetic music].\n    *   *Note*: Since I have Img 1 and Img 3 (implied as first/last), I will treat this as an FL2VA (First-to-Last) instruction.\n\n    *   *Drafting the Timeline*:\n        *   [0s-3s]: Start from Image 1. A wide-medium shot on a sun-drenched beach. The woman in a white romper stands still. Slow dolly-in.\n        *   [3s-6s]: Transition. The beach sand turns to forest floor through a swirl of mist. Her white clothing morphs into a dark green velvet dress. She turns her head to a side profile (Image 2), looking up at the canopy.\n        *   [6s-10s]: End on Image 3. The camera pushes closer to her face. She turns her eyes back to the camera with an intense, soulful gaze. Volumetric light rays pierce the trees.\n\n    *   *Soundscape*: Waves crashing $\\rightarrow$ Birdsong/Forest ambience $\\rightarrow$ Soft wind through leaves.\n    *   *Music*: Ethereal, cinematic swell, orchestral/ambient.\n\n    *   Check against MiniMax H3 rules: Use timestamps, describe the \"morph,\" specify the sound/music separately.\n    *   Ensure the \"Rain\" instruction from the user is integrated: I'll interpret it as \"ethereal mist and fine atmospheric moisture\" to keep it cinematic and not look like a storm if the images don't support it.\n\n(This matches the provided good response)."
+      },
+      "color": "#1f3a52",
+      "bgcolor": "#132332",
+      "_previewText": "Award-winning Film Director and Master Cinematographer.\nThree keyframes (Img 1: Beach, standing; Img 2: Forest, side profile, looking up; Img 3: Forest, side profile, looking at camera).\nMiniMax-H3 (I2V/FL2VA mode).\nSeamless cinematic continuous shot, steady camera push-in, anamorphic depth of field, natural atmospheric rain physics (Wait, the user prompt says \"natural atmospheric rain physics\" but the images show a sunny/misty forest. I should interpret \"rain\" as \"atmospheric particles/mist\" or follow the user's specific instruction if they want to *add* rain, but looking at the images, it's more about light rays/god rays. I will incorporate atmospheric moisture/mist to bridge the gap).\n    *   **Keyframes Analysis**:\n        *   *Img 1*: Beach, daylight/golden hour, woman in white romper, gold necklaces, looking at camera, neutral/pensive expression.\n        *   *Img 2*: Forest, dappled sunlight/god rays, woman in dark green velvet dress, side profile, looking up/away, hair blowing, ethereal mood.\n        *   *Img 3*: Forest, similar to Img 2, woman looking directly at camera, intense/emotional gaze.\n        *   *Continuity Challenge*: The outfit changes from a white romper to a dark green velvet dress. The environment changes from a beach to a forest. This is a *surreal/dreamlike* transition. The prompt must handle this \"morphing\" or \"seamless environmental shift\" as a cinematic dream sequence.\n\n    *   *Beat 1 (0s-3s)*: Start with Img 1 (Beach). Camera begins a slow, steady push-in. The subject is static but breathing. The ocean waves are gentle.\n    *   *Beat 2 (3s-6s)*: The transition. The beach environment \"dissolves\" or \"morphs\" through light/mist into the forest. The white romper morphs into the dark green velvet dress. This is the \"Mid-transition\" (Img 2). The subject turns her head from front to side profile, looking up toward the light rays.\n    *   *Beat 3 (6s-10s)*: The climax (Img 3). The camera continues the push-in. The subject turns her gaze from the sky back to the lens. The lighting intensifies (god rays). The emotional peak is the eye contact.\n\n    *   *Camera*: Steady push-in (Dolly in). Anamorphic lens (shallow DOF, oval bokeh).\n    *   *Lens*: 35mm or 50mm Anamorphic.\n    *   *Lighting*:\n        *   Beat 1: Soft golden hour, natural sunlight.\n        *   Beat 2: High-contrast dappled forest light, volumetric god rays.\n        *   Beat 3: Intense backlight, rim lighting on hair, soft facial fill.\n\n    *   *Subject*: Same woman (consistent facial features).\n    *   *Clothing Morph*: White linen/cotton romper $\\rightarrow$ Deep emerald green velvet slip dress.\n    *   *Gaze*: Frontal $\\rightarrow$ Upward/Profile $\\rightarrow$ Frontal/Intense.\n    *   *Environment Morph*: Sandy beach/ocean $\\rightarrow$ Lush, misty forest.\n\n    *   *Structure*: [FL2VA/I2V Mode] $\\rightarrow$ [Subject/Style/Mood] $\\rightarrow$ [Timeline with timestamps] $\\rightarrow$ [Soundscape] $\\rightarrow$ [Non-diegetic music].\n    *   *Note*: Since I have Img 1 and Img 3 (implied as first/last), I will treat this as an FL2VA (First-to-Last) instruction.\n\n    *   *Drafting the Timeline*:\n        *   [0s-3s]: Start from Image 1. A wide-medium shot on a sun-drenched beach. The woman in a white romper stands still. Slow dolly-in.\n        *   [3s-6s]: Transition. The beach sand turns to forest floor through a swirl of mist. Her white clothing morphs into a dark green velvet dress. She turns her head to a side profile (Image 2), looking up at the canopy.\n        *   [6s-10s]: End on Image 3. The camera pushes closer to her face. She turns her eyes back to the camera with an intense, soulful gaze. Volumetric light rays pierce the trees.\n\n    *   *Soundscape*: Waves crashing $\\rightarrow$ Birdsong/Forest ambience $\\rightarrow$ Soft wind through leaves.\n    *   *Music*: Ethereal, cinematic swell, orchestral/ambient.\n\n    *   Check against MiniMax H3 rules: Use timestamps, describe the \"morph,\" specify the sound/music separately.\n    *   Ensure the \"Rain\" instruction from the user is integrated: I'll interpret it as \"ethereal mist and fine atmospheric moisture\" to keep it cinematic and not look like a storm if the images don't support it.\n\n(This matches the provided good response).",
+      "_previewTitle": "Reasoning & Thinking Trace"
+    },
+    {
+      "id": 55,
+      "type": "ComfyLLMTextConcat",
+      "pos": [
+        -500.0,
+        300.0
+      ],
+      "size": [
+        320.0,
+        170.0
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text1",
+          "name": "text1",
+          "type": "STRING",
+          "link": 75
+        },
+        {
+          "localized_name": "text2",
+          "name": "text2",
+          "type": "STRING",
+          "link": 76
+        },
+        {
+          "localized_name": "text3",
+          "name": "text3",
+          "type": "STRING",
+          "link": 77
+        },
+        {
+          "localized_name": "text4",
+          "name": "text4",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "text5",
+          "name": "text5",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            78
+          ]
+        }
+      ],
+      "title": "🔗 Combine Prompt Directives (TextConcat)",
+      "properties": {
+        "Node name for S&R": "ComfyLLMTextConcat"
+      },
+      "widgets_values": [
+        "\\n\\n"
+      ]
+    }
+  ],
+  "links": [
+    [
+      52,
+      35,
+      0,
+      40,
+      0,
+      "STRING"
+    ],
+    [
+      53,
+      35,
+      1,
+      45,
+      0,
+      "STRING"
+    ],
+    [
+      54,
+      51,
+      0,
+      54,
+      0,
+      "IMAGE"
+    ],
+    [
+      55,
+      52,
+      0,
+      54,
+      1,
+      "IMAGE"
+    ],
+    [
+      56,
+      53,
+      0,
+      54,
+      2,
+      "IMAGE"
+    ],
+    [
+      57,
+      54,
+      0,
+      35,
+      0,
+      "IMAGE"
+    ],
+    [
+      75,
+      56,
+      0,
+      55,
+      0,
+      "STRING"
+    ],
+    [
+      76,
+      57,
+      0,
+      55,
+      1,
+      "STRING"
+    ],
+    [
+      77,
+      58,
+      0,
+      55,
+      2,
+      "STRING"
+    ],
+    [
+      78,
+      55,
+      0,
+      35,
+      2,
+      "STRING"
+    ],
+    [
+      79,
+      59,
+      0,
+      35,
+      16,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5909090909090912,
+      "offset": [
+        1089.951820739076,
+        733.0650548837357
+      ]
+    },
+    "ue_links": [],
+    "links_added_by_ue": []
+  },
+  "version": 0.4
+}

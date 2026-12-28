@@ -1,0 +1,31 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Backup and examples folders
+backup/
+examples/
+_archive/
+
+# Temporary and Scratch
+_scratch/
+logs/
+*.png
+*.jpg
+*.jpeg
+
+# Environments & Local Configs
+.env
+configs/config.jsonc
+configs/profiles.jsonc
+configs/system_prompts.local.toml
+
+# Caches & IDEs
+.pytest_cache/
+.ruff_cache/
+.mutmut-cache
+mutants/
+.vscode/
+.continue/
+.github/

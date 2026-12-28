@@ -1,0 +1,22 @@
+# Optional local overrides & extensions for ComfyUI-LLama Prompt Architect.
+# Copy this file to `configs/system_prompts.local.toml` (gitignored) and add or override any section.
+# Only sections you specify are overridden or appended to the dropdown menus.
+#
+# Example: Override an existing model preset:
+# [models.qwen_image_edit]
+# label = "Qwen Image 2.1 (My Custom House Style)"
+# supports_negative = false
+# supports_multiref = true
+# rules = """
+# Custom concise natural-language rules for Qwen Image 2.1...
+# """
+#
+# Example: Add a brand-new task or model preset:
+# [models.my_new_video_model]
+# label = "My New Video Model v3"
+# supports_negative = true
+# supports_multiref = true
+# is_unknown_or_generic = false
+# rules = """
+# Exact syntax instructions for my new model...
+# """

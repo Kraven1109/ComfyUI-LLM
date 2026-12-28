@@ -1,0 +1,871 @@
+{
+  "id": "comfyui-llama-multi-keyframe-director",
+  "revision": 7,
+  "last_node_id": 90,
+  "last_link_id": 100,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        -1460.0,
+        -320.0
+      ],
+      "size": [
+        340,
+        260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "🎬 Workflow Guide: Multi-Keyframe Storyboard & Transition Director",
+      "properties": {
+        "text": "🎬 MULTI-KEYFRAME I2V TRANSITION STUDIO\n\n1. Multi-Keyframe Batch: Connect 2 to 5 images representing sequential beats in a single shot.\n2. Web Knowledge -> web_context: Injects engine-specific prompting standards (MiniMax H3 / WAN 2.2) directly into GGUF Server Inference.\n3. TextConcat + Built-in prompt_preset: Combines Target Model, Motion & Director Notes and pairs them with TOML model rules + custom system_prompt.\n4. GGUF Server: Generates timecoded continuous prompts [0s-3s, 3s-6s, 6s-10s] + thinking trace.\n5. Interactive Previews: Retains cache across runs, supports RAW editing & manual clear."
+      },
+      "widgets_values": [
+        "🎬 MULTI-KEYFRAME I2V TRANSITION STUDIO\n\n1. Multi-Keyframe Batch: Connect 2 to 5 images representing sequential beats in a single shot.\n2. Web Knowledge -> web_context: Injects engine-specific prompting standards (MiniMax H3 / WAN 2.2) directly into GGUF Server Inference.\n3. TextConcat + Built-in prompt_preset: Combines Target Model, Motion & Director Notes and pairs them with TOML model rules + custom system_prompt.\n4. GGUF Server: Generates timecoded continuous prompts [0s-3s, 3s-6s, 6s-10s] + thinking trace.\n5. Interactive Previews: Retains cache across runs, supports RAW editing & manual clear."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 67,
+      "type": "ComfyLLMWebKnowledge",
+      "pos": [
+        -1460,
+        0
+      ],
+      "size": [
+        340,
+        280
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "title": "🌐 Web Deep Research (Auto Search & Read)",
+      "outputs": [
+        {
+          "name": "context",
+          "type": "STRING",
+          "links": [
+            21,
+            100
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "sources",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [
+        "MiniMax H3 I2V video prompting best practices and camera tags",
+        "deep_research",
+        "auto",
+        3,
+        4000,
+        "basic",
+        ""
+      ],
+      "color": "#1f3a52",
+      "bgcolor": "#132332"
+    },
+    {
+      "id": 68,
+      "type": "ComfyLLMPreviewText",
+      "pos": [
+        -1460.0,
+        320.0
+      ],
+      "size": [
+        340,
+        480
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "title": "👁️ Fetched Web Knowledge",
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "Web deep research knowledge will be previewed here...",
+        "Web Research Knowledge"
+      ],
+      "color": "#1f3a52",
+      "bgcolor": "#132332"
+    },
+    {
+      "id": 62,
+      "type": "GGUFLoader",
+      "pos": [
+        -1040.0,
+        -320.0
+      ],
+      "size": [
+        480,
+        310
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "title": "📦 GGUF Model Loader",
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            63
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "LLM\\cvgro__Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-APEX-GGUF\\Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-APEX-I-Compact.gguf",
+        "LLM\\mmproj-qwen3.6-35b-a3b-f16.gguf",
+        "None",
+        "",
+        "",
+        "",
+        true,
+        "auto",
+        ""
+      ],
+      "color": "#2a363b",
+      "bgcolor": "#1c2427"
+    },
+    {
+      "id": 61,
+      "type": "ComfyLLMServerConfig",
+      "pos": [
+        -1040.0,
+        40.0
+      ],
+      "size": [
+        480,
+        768
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "title": "⚙️ LLama Server Config",
+      "outputs": [
+        {
+          "name": "SERVER_CONFIG",
+          "type": "SERVER_CONFIG",
+          "links": [
+            64
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "<dev-root>/llama.cpp/build-cuda/bin",
+        8088,
+        -1,
+        16384,
+        -1,
+        4096,
+        0.6,
+        20,
+        0.95,
+        0.0,
+        1.0,
+        4096,
+        0.0,
+        0.0,
+        0.0,
+        1.75,
+        2,
+        -1,
+        "none",
+        4,
+        "q4_0",
+        2048,
+        1024,
+        -1,
+        1.0,
+        0,
+        5.0,
+        0.1
+      ],
+      "color": "#2a363b",
+      "bgcolor": "#1c2427"
+    },
+    {
+      "id": 20,
+      "type": "LoadImage",
+      "pos": [
+        -500.0,
+        -320.0
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "title": "🖼️ Keyframe 1 (Scene Opening)",
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            81
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [
+        "6qn21b.jpg",
+        "image"
+      ],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 26,
+      "type": "LoadImage",
+      "pos": [
+        -500,
+        40
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "title": "🖼️ Keyframe 2 (Mid-Transition)",
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            82
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [
+        "MiniMax_H3_00003_.mp4_snapshot_00.00.143.jpg",
+        "image"
+      ],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 27,
+      "type": "LoadImage",
+      "pos": [
+        -500.0,
+        440.0
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "title": "🖼️ Keyframe 3 (Climax / Beat 3)",
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            83
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [
+        "MiniMax_H3_00003_.mp4_snapshot_00.03.273.jpg",
+        "image"
+      ],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 28,
+      "type": "ComfyLLMImageBatch",
+      "pos": [
+        -500.0,
+        820.0
+      ],
+      "size": [
+        340,
+        180
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "title": "🖼️ Storyboard Keyframes (Batch)",
+      "inputs": [
+        {
+          "name": "image_1",
+          "type": "IMAGE",
+          "link": 81
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": 82
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": 83
+        },
+        {
+          "name": "image_4",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_5",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            65
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 21,
+      "type": "ComfyLLMTextInput",
+      "pos": [
+        -100.0,
+        -320.0
+      ],
+      "size": [
+        360,
+        80
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "title": "📝 Target Video Model",
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            96
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "MiniMax-H3 I2V"
+      ],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 22,
+      "type": "ComfyLLMTextInput",
+      "pos": [
+        -100.0,
+        -160.0
+      ],
+      "size": [
+        360,
+        95
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "title": "📝 Desired Motion Aesthetic",
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            97
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "Seamless cinematic transition with continuous camera push and natural wind physics."
+      ],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 23,
+      "type": "ComfyLLMTextInput",
+      "pos": [
+        -100.0,
+        0.0
+      ],
+      "size": [
+        360,
+        110
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "title": "📝 Director Focus Notes",
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            98
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "Smooth continuous transition from the initial standing posture to the climax beat, preserving subject identity and warm cinematic lighting."
+      ],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 63,
+      "type": "ComfyLLMServer",
+      "pos": [
+        340.0,
+        -320.0
+      ],
+      "size": [
+        400,
+        420
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "title": "🦙 GGUF Server Inference (Storyboard Director)",
+      "inputs": [
+        {
+          "name": "gguf_model",
+          "type": "MODEL",
+          "link": 63
+        },
+        {
+          "name": "config",
+          "type": "SERVER_CONFIG",
+          "link": 64
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 99
+        },
+        {
+          "name": "system_prompt",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 65
+        },
+        {
+          "name": "stop_string",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "web_context",
+          "name": "web_context",
+          "type": "STRING",
+          "link": 100
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            67,
+            69
+          ]
+        },
+        {
+          "localized_name": "thinking",
+          "name": "thinking",
+          "type": "STRING",
+          "links": [
+            68
+          ]
+        },
+        {
+          "localized_name": "spec_info",
+          "name": "spec_info",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "",
+        "You are an award-winning Hollywood Film Director and Master Cinematographer specializing in Multi-Keyframe Storyboarding and Image-to-Video (I2V) continuous motion direction.",
+        "",
+        "MiniMax H3 Base (T2VA / I2VA / FL2VA / L2VA)",
+        "Production Brief + Final Prompt (Markdown)"
+      ],
+      "color": "#1b4d3e",
+      "bgcolor": "#123027"
+    },
+    {
+      "id": 40,
+      "type": "ComfyLLMPreviewText",
+      "pos": [
+        820.0,
+        -320.0
+      ],
+      "size": [
+        500,
+        480
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "title": "👁️ Live Markdown Output Preview",
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 67
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "Multi-keyframe storyboard analysis & timecoded transition prompt will be rendered here...",
+        "Director Scene Script"
+      ],
+      "color": "#1f3a52",
+      "bgcolor": "#132332"
+    },
+    {
+      "id": 64,
+      "type": "ComfyLLMPreviewText",
+      "pos": [
+        820.0,
+        220.0
+      ],
+      "size": [
+        500,
+        360
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "title": "👁️ Reasoning & Thinking Trace",
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 68
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "Reasoning steps & thinking process will be rendered here...",
+        "Reasoning & Thinking Trace"
+      ],
+      "color": "#1f3a52",
+      "bgcolor": "#132332"
+    },
+    {
+      "id": 41,
+      "type": "ComfyLLMSaveText",
+      "pos": [
+        820.0,
+        640.0
+      ],
+      "size": [
+        500,
+        160
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "title": "💾 Save Text Output File",
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 69
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "Storyboard_Transition_Prompt.txt",
+        false,
+        true
+      ],
+      "color": "#2c3e50",
+      "bgcolor": "#1a252f"
+    },
+    {
+      "id": 25,
+      "type": "ComfyLLMTextConcat",
+      "pos": [
+        -100.0,
+        160.0
+      ],
+      "size": [
+        320.0,
+        170.0
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text1",
+          "name": "text1",
+          "type": "STRING",
+          "link": 96
+        },
+        {
+          "localized_name": "text2",
+          "name": "text2",
+          "type": "STRING",
+          "link": 97
+        },
+        {
+          "localized_name": "text3",
+          "name": "text3",
+          "type": "STRING",
+          "link": 98
+        },
+        {
+          "localized_name": "text4",
+          "name": "text4",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "text5",
+          "name": "text5",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            99
+          ]
+        }
+      ],
+      "title": "🔗 Combine Prompt Directives (TextConcat)",
+      "properties": {
+        "Node name for S&R": "ComfyLLMTextConcat"
+      },
+      "widgets_values": [
+        "\\n\\n"
+      ]
+    }
+  ],
+  "links": [
+    [
+      21,
+      67,
+      0,
+      68,
+      0,
+      "STRING"
+    ],
+    [
+      63,
+      62,
+      0,
+      63,
+      0,
+      "MODEL"
+    ],
+    [
+      64,
+      61,
+      0,
+      63,
+      1,
+      "SERVER_CONFIG"
+    ],
+    [
+      65,
+      28,
+      0,
+      63,
+      4,
+      "IMAGE"
+    ],
+    [
+      67,
+      63,
+      0,
+      40,
+      0,
+      "STRING"
+    ],
+    [
+      68,
+      63,
+      1,
+      64,
+      0,
+      "STRING"
+    ],
+    [
+      69,
+      63,
+      0,
+      41,
+      0,
+      "STRING"
+    ],
+    [
+      81,
+      20,
+      0,
+      28,
+      0,
+      "IMAGE"
+    ],
+    [
+      82,
+      26,
+      0,
+      28,
+      1,
+      "IMAGE"
+    ],
+    [
+      83,
+      27,
+      0,
+      28,
+      2,
+      "IMAGE"
+    ],
+    [
+      96,
+      21,
+      0,
+      25,
+      0,
+      "STRING"
+    ],
+    [
+      97,
+      22,
+      0,
+      25,
+      1,
+      "STRING"
+    ],
+    [
+      98,
+      23,
+      0,
+      25,
+      2,
+      "STRING"
+    ],
+    [
+      99,
+      25,
+      0,
+      63,
+      2,
+      "STRING"
+    ],
+    [
+      100,
+      67,
+      0,
+      63,
+      6,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        1400,
+        420
+      ]
+    }
+  },
+  "version": 0.4
+}
