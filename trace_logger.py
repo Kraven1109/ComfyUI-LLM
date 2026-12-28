@@ -291,6 +291,24 @@ def detect_trace_signals(
         if thinking_text and len(thinking_text) > max(4000, len(out) * 6):
             signals.append("heavy_thinking_ratio")
 
+        # Detect double-escaped newlines in batch JSON (\\\\n) or flat single-line output (\\n >= 2)
+        if "\\\\n" in out or ("\n" not in out and out.count("\\n") >= 2):
+            signals.append("double_escaped_newlines")
+
+        # Detect duplicate <Picture N> + <Subject N> lines inside MiniMax H3 retention_analysis
+        if "minimax h3 ref" in (prompt_preset or "").lower() and "[reference generation]" in out.lower():
+            ra_match = re.search(
+                r"retention_analysis\s*:(.*?)(?:detailed_description\s*:|$)",
+                out.replace("\\n", "\n"),
+                re.IGNORECASE | re.DOTALL,
+            )
+            if ra_match:
+                ra_block = ra_match.group(1)
+                if re.search(r"<\s*Picture\s+\d+\s*>", ra_block, re.IGNORECASE) and re.search(
+                    r"<\s*Subject\s+\d+\s*>", ra_block, re.IGNORECASE
+                ):
+                    signals.append("duplicate_picture_retention")
+
     return (status, signals)
 
 

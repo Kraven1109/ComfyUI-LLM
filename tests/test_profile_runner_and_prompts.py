@@ -832,7 +832,9 @@ class TestPromptArchitectAndMultiImageHF(unittest.TestCase):
             image_count=1,
             presets=presets,
         )
-        self.assertIn("ignoring the grid borders and studio backdrop", _s_mv)
+        self.assertIn("no split panels", _s_mv)
+        self.assertIn("NEVER duplicate `<Picture N>: fully_preserved`", _s_mv)
+        self.assertIn("NEVER echo `2x2 multi-view sheet`", _s_mv)
         self.assertIn("ignoring the grid borders and studio backdrop", s_h3_img)
         self.assertIn("without grid borders or studio backdrop", s_k2e)
 

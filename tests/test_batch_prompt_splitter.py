@@ -28,6 +28,19 @@ class TestBatchPromptParsing(unittest.TestCase):
             ["Shot one sunlight", "Shot two rain", "Shot three neon"],
         )
 
+    def test_repairs_double_escaped_newlines_in_json_batch(self) -> None:
+        # Simulate LLM writing \\n inside JSON string -> json.loads produces literal \n characters
+        double_escaped = (
+            '{"prompts": ["subject_definitions:\\\\n<Subject 1>: A\\\\nsummary:\\\\n[reference generation] B"]}'
+        )
+        self.assertEqual(
+            parse_batch_prompts(double_escaped),
+            ["subject_definitions:\n<Subject 1>: A\nsummary:\n[reference generation] B"],
+        )
+        # Real multiline strings that happen to mention literal \n once stay untouched
+        already_multiline = json.dumps({"prompts": ["Line 1\nLine 2 with \\n literal"]})
+        self.assertEqual(parse_batch_prompts(already_multiline), ["Line 1\nLine 2 with \\n literal"])
+
     def test_parses_fenced_json_after_think_block(self) -> None:
         raw = (
             "<think>Let me brainstorm 3 distinct angles...</think>\n"

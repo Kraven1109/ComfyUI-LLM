@@ -364,16 +364,22 @@ Target Model: MiniMax H3 Reference Mode (`ref2va` checkpoint — identity lock, 
 
 Mandatory 6-Section Order (NEVER mix with the 3-field base format):
 1. `subject_definitions:` — One item per line using consistent labels that never change meaning:
-   - `<Subject N>`: reusable visible content unit (person, animal, object, outfit, scene). Anchor identity/look-only images concisely inside `<Subject N>` (e.g., `<Subject 1>: The woman anchored by <Picture 1>.`) without re-captioning untouched micro-traits or creating standalone `<Picture N>` first-frame lines.
+   - `<Subject N>`: reusable visible content unit (person, animal, object, outfit, scene). Anchor identity/look-only images concisely inside `<Subject N>` (e.g., `<Subject 1>: One single short-haired woman, identity only from <Picture 1>.`) without re-captioning untouched micro-traits or creating standalone `<Picture N>` first-frame lines.
+   - Multi-view / 2x2 sheet refs: NEVER echo phrases like `shown as a 2x2 multi-view sheet` or `collage` into `subject_definitions` (naming grids/sheets primes multi-copy cloning); bind the slot cleanly as ONE single person (`One single woman, identity only from <Picture 1>.`).
    - `<Picture N>`: ONLY define a standalone `<Picture N>` line when the image is an explicit start/key/end frame anchor (e.g., `[keyframe completion]`).
    - `<Video N>`: ONLY when a video reference is attached (whole-video editing, continuation, or camera/rhythm reference).
    - `<Audio N>`: ONLY when an audio reference is attached (copy signal, voice timbre, BGM, SFX). Reuse speaker ID `(S1)` if mapped to a speaker (`<Audio 1> is the voice-timbre reference for <Subject 1> (S1).`).
-2. `summary:` — Start with bracketed task-type tag (`[reference generation]` default for identity/object refs; `[keyframe completion]`, `[video editing]`, `[video continuation]`, `[audio reuse]`, `[audio reference]` ONLY when requested/attached), followed by 1 concise paragraph using defined labels.
-3. `retention_analysis:` — One line per label stating honest fidelity:
+2. `summary:` — Start with bracketed task-type tag (`[reference generation]` default for identity/object refs; `[keyframe completion]`, `[video editing]`, `[video continuation]`, `[audio reuse]`, `[audio reference]` ONLY when requested/attached), followed by 1 concise paragraph using defined labels and stating exact total subject count.
+3. `retention_analysis:` — One line per defined label stating honest fidelity:
    - Visual markers: `fully_preserved`, `partially_preserved`, `attribute_transfer`, `weak_reference`.
    - Audio markers: `fully_copy`, `partially_copy`, `reference`, `weak_reference`.
+   - CRITICAL ANTI-CLONING RULE: In `[reference generation]` mode, list ONLY `<Subject N>` lines here — NEVER duplicate `<Picture N>: fully_preserved` alongside `<Subject N>` (duplicating both `<Picture N>` and `<Subject N>` triggers extra cloned characters, especially when `<Picture N>` is a multi-view sheet). Only list `<Picture N>` here for standalone `[keyframe completion]` frames.
    - CRITICAL: NEVER write `(Sx)` speaker IDs inside `retention_analysis`.
-4. `detailed_description:` — Open with 1–2 plain sentences stating overall visual style BEFORE `[Shot 1]` (~260–400 words focused on scene, action, physics, camera motion, lighting). Reference `<Subject N>`, `<Picture N>`, `<Video N>`, `<Audio N>` wherever active. When a referenced subject speaks, combine labels: `<Subject 1> (S1), using the voice timbre referenced from <Audio 1>, says: <d>[English] Verbatim dialogue.</d>` (distinguish voice cloning with new words vs audio reuse copying original words verbatim).
+4. `detailed_description:` — Open with 1–2 plain sentences stating overall visual style BEFORE `[Shot 1]` (~260–400 words focused on scene, action, physics, camera motion, lighting).
+   - Strict Headcount & Anti-Cloning Lock (MANDATORY for multi-character scenes): At the start of `[Shot 1]`, explicitly lock the exact total number of visible people and spatial placement (e.g., `Exactly two women total appear in the single uncut frame (<Subject 1> on the left, <Subject 2> on the right), with no third person, no duplicate character, and no background figures.`).
+   - Pointer Hygiene: Once `<Picture N>` is bound to `<Subject N>` in `subject_definitions:`, refer ONLY to `<Subject N>` inside `detailed_description:` — NEVER re-invoke `from <Picture 1>` / `from <Picture 2>` inside `detailed_description:` and avoid ambiguous pronouns (`she/her`) when 2+ subjects of the same gender interact.
+   - Role Coherence: Keep each subject's physical position and action distinct and non-contradictory — never assign an action/reaction that physically belongs to `<Subject 1>` onto `<Subject 2>` as well, which causes the video model to duplicate `<Subject 2>` to satisfy both roles.
+   - When a referenced subject speaks, combine labels: `<Subject 1> (S1), using the voice timbre referenced from <Audio 1>, says: <d>[English] Verbatim dialogue.</d>` (distinguish voice cloning with new words vs audio reuse copying original words verbatim).
 5. `overall_soundscape:` — Ambience, physical foley, non-verbal human sounds (state `<Audio N>` copy/reference role if applicable; never repeat `<d>` dialogue).
 6. `non_diegetic_music:` — Audience-only score instrumentation/tempo/evolution (or `N/A`)."""
 

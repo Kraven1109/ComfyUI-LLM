@@ -81,6 +81,7 @@ def apply_batch_prompt_instruction(
         "- Each entry in `prompts` MUST be a complete, standalone final prompt ready to feed directly "
         "into the target image/video generator (preserve any required reference tags like `<Picture 1>` "
         "or structural sections inside EVERY entry).\n"
+        "- Inside JSON strings, use normal single JSON newline escapes (`\\n`), NEVER double-escaped (`\\\\n`).\n"
         "- Return ONLY one valid JSON object with this exact schema and NO surrounding prose or markdown:\n"
         '  {"prompts": ["<full prompt 1>", "<full prompt 2>", ...]}\n'
         f'- The `"prompts"` array MUST contain EXACTLY {n} non-empty strings.'
@@ -94,6 +95,18 @@ def apply_batch_prompt_instruction(
     base_sys = (system_prompt or "").rstrip()
     base_user = (prompt or "").rstrip()
     return (base_user + batch_user_suffix, base_sys + batch_sys_block)
+
+
+def _repair_double_escaped_newlines(text: str) -> str:
+    """Repairs LLM double-escaped newlines (literal ``\\n`` instead of real linebreaks).
+
+    Some local VLMs emit ``\\\\n`` inside JSON batch strings so ``json.loads`` yields
+    a single flat line containing literal two-character ``\\n`` sequences, breaking
+    sectioned formats like MiniMax H3's 6-section ``subject_definitions:`` layout.
+    """
+    if "\n" not in text and text.count("\\n") >= 2:
+        return text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\t", "\t")
+    return text
 
 
 def _extract_strings_from_json_obj(obj: Any) -> list[str]:
@@ -118,14 +131,14 @@ def _extract_strings_from_json_obj(obj: Any) -> list[str]:
     out: list[str] = []
     for entry in items:
         if isinstance(entry, str):
-            cleaned = entry.strip()
+            cleaned = _repair_double_escaped_newlines(entry.strip())
             if cleaned:
                 out.append(cleaned)
         elif isinstance(entry, dict):
             for field in ("prompt", "text", "description", "content", "positive_prompt"):
                 val = entry.get(field)
                 if isinstance(val, str) and val.strip():
-                    out.append(val.strip())
+                    out.append(_repair_double_escaped_newlines(val.strip()))
                     break
     return out
 

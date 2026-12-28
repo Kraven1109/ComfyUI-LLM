@@ -177,6 +177,21 @@ class TestTraceLogger(unittest.TestCase):
         self.assertEqual(st2, "ok")
         self.assertIn("cross_model_token_leak", sigs2)
 
+        st3, sigs3 = trace_logger.detect_trace_signals(
+            output_text=(
+                '{"prompts": ["subject_definitions:\\\\n<Subject 1>: A\\\\nsummary:\\\\n'
+                "[reference generation] Two women\\\\nretention_analysis:\\\\n"
+                '<Picture 1>: fully_preserved\\\\n<Subject 1>: fully_preserved\\\\ndetailed_description:\\\\nShot"]}'
+            ),
+            thinking_text="",
+            resolved_prompt="No <Video N> or <Audio N> attached",
+            prompt_preset="MiniMax H3 Ref2VA (Multi-Ref / Lip-Sync / Voice Clone / Edit)",
+            spec_info="Ref Grounding: target_sees_refs (anchor_subject)",
+        )
+        self.assertEqual(st3, "ok")
+        self.assertIn("double_escaped_newlines", sigs3)
+        self.assertIn("duplicate_picture_retention", sigs3)
+
         meta = llm_common.extract_response_meta(
             {
                 "model": "qwen4-35b",
