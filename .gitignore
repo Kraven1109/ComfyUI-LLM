@@ -29,3 +29,8 @@ mutants/
 .vscode/
 .continue/
 .github/
+# Internal dev docs (local only)
+docs/HANDOFF.md
+docs/issues/
+docs/plans/
+GEMINI.md
