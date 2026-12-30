@@ -4,6 +4,7 @@ console.log("[ComfyLLM] Dynamic UI Extension loaded");
 
 const SERVER_CONFIG_NODES = new Set(["ComfyLLMServerConfig", "ComfyLLamaServerConfig"]);
 const PROFILE_RUNNER_NODES = new Set(["ComfyLLMProfileRunner", "ComfyLLamaProfileRunner"]);
+const BATCH_SPLITTER_NODES = new Set(["ComfyLLMBatchPromptSplitter"]);
 
 /**
  * Universal 3-Layer Widget Toggle Standard for ComfyUI v1.x (ComfyNode) & Legacy LiteGraph
@@ -81,6 +82,21 @@ app.registerExtension({
             nodeType.prototype.onConfigure = function () {
                 const r = origOnConfigure ? origOnConfigure.apply(this, arguments) : undefined;
                 setupProfileRunnerSamplingUI(this);
+                return r;
+            };
+        }
+        if (BATCH_SPLITTER_NODES.has(nodeData.name)) {
+            const origOnNodeCreated = nodeType.prototype.onNodeCreated;
+            nodeType.prototype.onNodeCreated = function () {
+                const r = origOnNodeCreated ? origOnNodeCreated.apply(this, arguments) : undefined;
+                setupBatchSplitterUI(this);
+                return r;
+            };
+
+            const origOnConfigure = nodeType.prototype.onConfigure;
+            nodeType.prototype.onConfigure = function () {
+                const r = origOnConfigure ? origOnConfigure.apply(this, arguments) : undefined;
+                setupBatchSplitterUI(this);
                 return r;
             };
         }
@@ -164,4 +180,50 @@ function setupServerConfigUI(node) {
 
     updateVisibility();
     setTimeout(updateVisibility, 50);
+}
+
+function setupBatchSplitterUI(node) {
+    if (!node || !node.widgets) return;
+
+    const modeWidget = node.widgets.find(w => w.name === "mode");
+    const indexWidget = node.widgets.find(w => w.name === "index");
+    const controlWidget = indexWidget
+        ? node.widgets.find(
+              (w, idx) =>
+                  w &&
+                  (w.name === "control_after_generate" || w.name === "index_control_after_generate") &&
+                  idx === node.widgets.indexOf(indexWidget) + 1
+          )
+        : null;
+
+    function updateSplitterVisibility() {
+        const modeVal = modeWidget ? String(modeWidget.value || "") : "";
+        const showIndex = modeVal.startsWith("single");
+
+        setWidgetVisibility(node, indexWidget, showIndex);
+        if (controlWidget) {
+            setWidgetVisibility(node, controlWidget, showIndex);
+        }
+
+        if (typeof node.setSize === "function" && typeof node.computeSize === "function") {
+            const size = node.computeSize();
+            size[0] = Math.max(size[0], node.size[0] || 320);
+            node.setSize(size);
+        }
+        if (node.graph && node.graph.setDirtyCanvas) {
+            node.graph.setDirtyCanvas(true, true);
+        }
+    }
+
+    if (modeWidget && !modeWidget._llmCallbackBound) {
+        modeWidget._llmCallbackBound = true;
+        const origCallback = modeWidget.callback;
+        modeWidget.callback = function () {
+            if (origCallback) origCallback.apply(this, arguments);
+            updateSplitterVisibility();
+        };
+    }
+
+    updateSplitterVisibility();
+    setTimeout(updateSplitterVisibility, 50);
 }

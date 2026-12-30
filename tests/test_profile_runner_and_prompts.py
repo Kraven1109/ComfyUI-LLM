@@ -14,10 +14,17 @@ import numpy as np
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-import hf_inference
 import llm_common
 import profile_runner
 import prompt_architect
+
+try:
+    import hf_inference
+
+    _HAS_HF_INFERENCE = True
+except ModuleNotFoundError:
+    _HAS_HF_INFERENCE = False
+    hf_inference = None  # type: ignore[assignment]
 
 
 class _FakeTensor:
@@ -538,7 +545,9 @@ class TestPromptArchitectAndMultiImageHF(unittest.TestCase):
         )
         self.assertIn("transfer the outfit", sys_krea_edit)
 
+    @unittest.skipUnless(_HAS_HF_INFERENCE, "requires torch / hf_inference")
     def test_hf_vl_inference_supports_arbitrary_size_image_batch_list(self):
+        assert hf_inference is not None
         vl = hf_inference.HFVLInference()
         img_a = _FakeTensor(np.zeros((8, 10, 4), dtype=np.float32))
         img_b = _FakeTensor(np.ones((2, 16, 12, 3), dtype=np.float32))
@@ -832,9 +841,11 @@ class TestPromptArchitectAndMultiImageHF(unittest.TestCase):
             image_count=1,
             presets=presets,
         )
-        self.assertIn("no split panels", _s_mv)
+        self.assertIn("single continuous uncut live-action frame", _s_mv)
+        self.assertIn("NEVER write negative ban lists", _s_mv)
+        self.assertIn("mutually exclusive contacts at the same instant", _s_mv)
         self.assertIn("NEVER duplicate `<Picture N>: fully_preserved`", _s_mv)
-        self.assertIn("NEVER echo `2x2 multi-view sheet`", _s_mv)
+        self.assertIn("NEVER mark a sheet `<Picture N>` as `fully_preserved`", _s_mv)
         self.assertIn("ignoring the grid borders and studio backdrop", s_h3_img)
         self.assertIn("without grid borders or studio backdrop", s_k2e)
 

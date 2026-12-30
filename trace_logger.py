@@ -313,6 +313,29 @@ def detect_trace_signals(
                 ):
                     signals.append("duplicate_picture_retention")
 
+        # Detect placeholder stubs or truncated batch items (e.g. `detailed_description_placeholder`)
+        if re.search(r"(detailed_description_placeholder|<full prompt \d+>)", out, re.IGNORECASE):
+            signals.append("truncated_or_placeholder_item")
+        elif is_json_payload and "minimax h3 ref" in (prompt_preset or "").lower():
+            try:
+                parsed_obj = json.loads(out)
+                items = parsed_obj.get("prompts") if isinstance(parsed_obj, dict) else None
+                if isinstance(items, list):
+                    for item in items:
+                        if (
+                            isinstance(item, str)
+                            and "subject_definitions:" in item
+                            and (
+                                "detailed_description:" not in item
+                                or "summary:" not in item
+                                or "retention_analysis:" not in item
+                            )
+                        ):
+                            signals.append("truncated_or_placeholder_item")
+                            break
+            except Exception:
+                pass
+
     return (status, signals)
 
 

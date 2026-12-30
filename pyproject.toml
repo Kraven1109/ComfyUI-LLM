@@ -67,15 +67,35 @@ typeCheckingMode = "basic"
 exclude = ["**/__pycache__", ".venv", "_scratch", ".agents", "mutants"]
 
 [tool.mutmut]
-source_paths = ["batch_prompts.py"]
-mutate_only_covered_lines = true
-pytest_add_cli_args_test_selection = ["tests/test_batch_prompt_splitter.py"]
-also_copy = [
+source_paths = [
+    "batch_prompts.py",
+    "trace_logger.py",
+    "secrets_manager.py",
+    "node_utils.py",
     "llm_common.py",
+]
+mutate_only_covered_lines = true
+timeout_multiplier = 5.0
+timeout_constant = 0.5
+pytest_add_cli_args = [
+    "--tb=no",
+]
+do_not_mutate_patterns = [
+    '^\s*print\(',
+]
+pytest_add_cli_args_test_selection = [
+    "-k",
+    "not cli_inspect and not test_spawn_server_appends_log_tail",
+    "tests/test_batch_prompt_splitter.py",
+    "tests/test_trace_logger.py",
+    "tests/test_core_hardening.py",
+    "tests/test_profile_runner_and_prompts.py",
+]
+also_copy = [
+    "gguf_server.py",
     "profile_runner.py",
     "prompt_architect.py",
-    "secrets_manager.py",
-    "trace_logger.py",
     "web_knowledge.py",
     "configs",
+    "scripts",
 ]

@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .batch_prompts import BATCH_MODES, apply_batch_prompt_instruction
+    from .batch_prompts import BATCH_MODES, apply_batch_prompt_instruction, normalize_batch_json_output
     from .llm_common import (
         NODE_CATEGORY,
         USER_AGENT,
@@ -50,7 +50,7 @@ try:
     from .secrets_manager import get_secret, save_secret
     from .trace_logger import append_trace_to_spec_info, record_inference_trace
 except (ImportError, ValueError):
-    from batch_prompts import BATCH_MODES, apply_batch_prompt_instruction
+    from batch_prompts import BATCH_MODES, apply_batch_prompt_instruction, normalize_batch_json_output
     from llm_common import (
         NODE_CATEGORY,
         USER_AGENT,
@@ -1104,6 +1104,9 @@ class ComfyLLMProfileRunner:
                 api_key_override=api_key_override,
                 run_meta=run_meta,
             )
+
+        if int(batch_count or 1) > 1 and text_out:
+            text_out = normalize_batch_json_output(text_out)
 
         elapsed_s = time.perf_counter() - t_start
         trace_ref = record_inference_trace(

@@ -106,20 +106,61 @@ quality:
 quality:
     ./run.sh quality
 
-# Scoped mutation testing (pure deterministic logic in batch_prompts.py)
+# On-demand mutation testing on pure-logic & security-boundary modules
+# (batch_prompts, trace_logger, secrets_manager, node_utils, llm_common)
+# Usage: just mutate                        (all 5 scoped modules, incremental cache)
+#        just mutate "batch_prompts.*"      (single module / pattern)
+[unix]
+[positional-arguments]
 mutate *args:
-    rm -rf mutants && uvx --from "mutmut>=3.2.0" --with pytest --with numpy --with pillow --with requests --with jinja2 mutmut run {{args}}
+    uvx --from "mutmut>=3.2.0" --with pytest --with numpy --with pillow --with requests --with jinja2 mutmut run "$@"
 
+[windows]
+mutate *args:
+    uvx --from "mutmut>=3.2.0" --with pytest --with numpy --with pillow --with requests --with jinja2 mutmut run {{args}}
+
+[unix]
+[positional-arguments]
+mutate-results *args:
+    uvx --from "mutmut>=3.2.0" --with pytest mutmut results "$@"
+
+[windows]
 mutate-results *args:
     uvx --from "mutmut>=3.2.0" --with pytest mutmut results {{args}}
+
+[unix]
+[positional-arguments]
+mutate-summary *args:
+    ./run.sh py scripts/mutate_summary.py "$@"
+
+[windows]
+mutate-summary *args:
+    powershell -ExecutionPolicy Bypass -File ./run.ps1 py scripts/mutate_summary.py {{args}}
+
+[unix]
+[positional-arguments]
+mutate-show *args:
+    uvx --from "mutmut>=3.2.0" --with pytest mutmut show "$@"
+
+[windows]
+mutate-show *args:
+    uvx --from "mutmut>=3.2.0" --with pytest mutmut show {{args}}
+
+[unix]
+mutate-clean:
+    rm -rf mutants
+
+[windows]
+mutate-clean:
+    powershell -Command "Remove-Item -Recurse -Force mutants -ErrorAction SilentlyContinue"
 
 # 🧹 Cleanup 🧹
 [windows]
 clean:
-    powershell -Command "Get-ChildItem -Recurse -Filter '__pycache__' | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue; Get-ChildItem -Recurse -Filter '*.pyc' | Remove-Item -Force -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force .pytest_cache, .ruff_cache -ErrorAction SilentlyContinue"
+    powershell -Command "Get-ChildItem -Recurse -Filter '__pycache__' | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue; Get-ChildItem -Recurse -Filter '*.pyc' | Remove-Item -Force -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force .pytest_cache, .ruff_cache, mutants -ErrorAction SilentlyContinue"
 
 [unix]
 clean:
     find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
     find . -type f -name "*.pyc" -delete 2>/dev/null || true
-    rm -rf .pytest_cache .ruff_cache
+    rm -rf .pytest_cache .ruff_cache mutants

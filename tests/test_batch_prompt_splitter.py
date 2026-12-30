@@ -37,9 +37,14 @@ class TestBatchPromptParsing(unittest.TestCase):
             parse_batch_prompts(double_escaped),
             ["subject_definitions:\n<Subject 1>: A\nsummary:\n[reference generation] B"],
         )
-        # Real multiline strings that happen to mention literal \n once stay untouched
-        already_multiline = json.dumps({"prompts": ["Line 1\nLine 2 with \\n literal"]})
-        self.assertEqual(parse_batch_prompts(already_multiline), ["Line 1\nLine 2 with \\n literal"])
+        # Real multiline strings that happen to mention literal \n twice stay untouched (and vs or)
+        already_multiline = json.dumps({"prompts": ["Line 1\nLine 2 with \\n and \\n literal"]})
+        self.assertEqual(parse_batch_prompts(already_multiline), ["Line 1\nLine 2 with \\n and \\n literal"])
+        # Exact boundary: 2 literal \n repairs (including \r\n and \t), 1 literal \n stays untouched
+        exact_two = '{"prompts": ["A\\\\nB\\\\nC\\\\tD"]}'
+        self.assertEqual(parse_batch_prompts(exact_two), ["A\nB\nC\tD"])
+        only_one = '{"prompts": ["A\\\\nB"]}'
+        self.assertEqual(parse_batch_prompts(only_one), ["A\\nB"])
 
     def test_parses_fenced_json_after_think_block(self) -> None:
         raw = (
@@ -304,6 +309,320 @@ class TestBatchInstructionAndSplitterNode(unittest.TestCase):
     def test_profile_runner_exposes_batch_optional_inputs_at_tail(self) -> None:
         opt_keys = list(ComfyLLMProfileRunner.INPUT_TYPES()["optional"].keys())
         self.assertEqual(opt_keys[-2:], ["batch_count", "batch_mode"])
+
+    def test_normalize_batch_json_output_repairs_missing_closing_brace(self) -> None:
+        from batch_prompts import normalize_batch_json_output
+
+        truncated = '{"prompts": ["first prompt", "second prompt"]'
+        repaired = normalize_batch_json_output(truncated)
+        self.assertEqual(json.loads(repaired), {"prompts": ["first prompt", "second prompt"]})
+
+        already_valid = '{"prompts": ["ok"]}'
+        self.assertEqual(normalize_batch_json_output(already_valid), already_valid)
+
+        plain_text = "Just a normal prompt without JSON"
+        self.assertEqual(normalize_batch_json_output(plain_text), plain_text)
+        self.assertEqual(normalize_batch_json_output(""), "")
+        self.assertEqual(normalize_batch_json_output('["a", "b"]'), '["a", "b"]')
+        self.assertEqual(normalize_batch_json_output('{"prompts": []'), '{"prompts": []')
+
+    def test_boundaries_max_items_multihop_prune_ksampler_and_preview(self) -> None:
+        from batch_prompts import format_numbered_preview
+
+        node = ComfyLLMBatchPromptSplitter()
+        raw = json.dumps({"prompts": ["p0", "p1", "p2"]})
+        # max_items boundary: 0 keeps all, 1 keeps 1, 2 keeps 2
+        p_all, _, c_all, _ = node.split(batch_text=raw, mode="all (sequential list)", max_items=0)
+        p_one, _, c_one, _ = node.split(batch_text=raw, mode="all (sequential list)", max_items=1)
+        self.assertEqual((p_all, c_all), (["p0", "p1", "p2"], 3))
+        self.assertEqual((p_one, c_one), (["p0"], 1))
+
+        # auto_queue boundary: len==2 with seed_step=0 reuses base_seed and dispatches exactly 1 job
+        api_prompt = {
+            "0": {"class_type": "BaseCheckpoint", "inputs": {}},  # 2-hop upstream of sampler (must be kept!)
+            "1": {"class_type": "LoraLoader", "inputs": {"model": ["0", 0]}},
+            "101": {"class_type": "ComfyLLMProfileRunner", "inputs": {}},
+            "138": {
+                "class_type": "ComfyLLMBatchPromptSplitter",
+                "inputs": {"batch_text": ["101", 0], "mode": "auto_queue (1-by-1 save)"},
+            },
+            "20": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["138", 0], "seed": 5}},
+            "21": {"class_type": "OtherNode", "inputs": {"src": ["20", 0], "seed": 123, "noise_seed": 456}},
+        }
+        queued: list[dict[str, object]] = []
+        with patch(
+            "batch_prompts.enqueue_comfy_prompt",
+            side_effect=lambda sp, **_kw: (queued.append(sp), {"prompt_id": "ok"})[1],
+        ):
+            _, seeds_out, cnt_out, _ = node.split(
+                batch_text=json.dumps({"prompts": ["A", "B"]}),
+                mode="auto_queue (1-by-1 save)",
+                base_seed=77,
+                seed_step=0,
+                prompt=api_prompt,
+                unique_id="138",
+            )
+        self.assertEqual((seeds_out, cnt_out, len(queued)), ([77], 2, 1))
+        dispatched = queued[0]
+        self.assertIn("0", dispatched)
+        self.assertIn("1", dispatched)
+        self.assertNotIn("101", dispatched)
+        self.assertEqual(dispatched["20"]["inputs"]["seed"], 77)  # type: ignore[index]
+        # Unrelated node must NOT have its seed or noise_seed overwritten
+        self.assertEqual(dispatched["21"]["inputs"]["seed"], 123)  # type: ignore[index]
+        self.assertEqual(dispatched["21"]["inputs"]["noise_seed"], 456)  # type: ignore[index]
+
+        # Missing splitter ID raises KeyError
+        with self.assertRaises(KeyError):
+            build_dispatched_item_prompt(api_prompt, "999", "A", 1)
+
+        # format_numbered_preview boundaries: out-of-range active_index and shorter seeds list
+        prev_oob = format_numbered_preview(["A", "B"], [10], active_index=2)
+        self.assertNotIn("ACTIVE:", prev_oob)
+        self.assertIn("### #1 | seed=10\nA", prev_oob)
+        self.assertIn("### #2\nB", prev_oob)
+        prev_no_seed = format_numbered_preview(["A", "B"], [10], active_index=1)
+        self.assertIn("ACTIVE: #2 (index=1)", prev_no_seed)
+        self.assertNotIn("seed=", prev_no_seed.splitlines()[0])
+
+    def test_active_prompt_preview_partial_execution_skips_auto_queue(self) -> None:
+        """Clicking Run on Active Prompt Preview (slot 3) must NEVER auto-queue video gen #2..#N."""
+        from types import SimpleNamespace
+
+        node = ComfyLLMBatchPromptSplitter()
+        full_video_prompt = {
+            "101": {"class_type": "ComfyLLMProfileRunner", "inputs": {}},
+            "138": {
+                "class_type": "ComfyLLMBatchPromptSplitter",
+                "inputs": {"batch_text": ["101", 0], "mode": "auto_queue (1-by-1 save)"},
+            },
+            "103": {"class_type": "ComfyLLMPreviewText", "inputs": {"text": ["138", 3]}},
+            "20": {"class_type": "CLIPTextEncode", "inputs": {"text": ["138", 0]}},
+            "33": {"class_type": "RandomNoise", "inputs": {"noise_seed": 1}},
+            "43": {"class_type": "SaveVideo", "inputs": {"cond": ["20", 0], "noise": ["33", 0]}},
+        }
+        fake_pq = SimpleNamespace(
+            get_current_queue=lambda: (
+                [(1, "pid-preview", full_video_prompt, {"client_id": "tab-1"}, ["103"])],
+                [],
+            )
+        )
+        fake_server = SimpleNamespace(
+            PromptServer=SimpleNamespace(instance=SimpleNamespace(port=8188, client_id="tab-1", prompt_queue=fake_pq))
+        )
+        fake_exec = SimpleNamespace(current_prompt_id=SimpleNamespace(get=lambda _d=None: "pid-preview"))
+
+        queued: list[dict[str, object]] = []
+        raw_3 = json.dumps({"prompts": ["Shot 1", "Shot 2", "Shot 3"]})
+        with (
+            patch.dict(sys.modules, {"server": fake_server, "execution": fake_exec}),
+            patch("batch_prompts.enqueue_comfy_prompt", side_effect=lambda sp, **_kw: queued.append(sp) or {}),
+        ):
+            prompts, seeds, count, preview = node.split(
+                batch_text=raw_3,
+                mode="auto_queue (1-by-1 save)",
+                base_seed=42,
+                prompt=full_video_prompt,
+                unique_id="138",
+            )
+        self.assertEqual((prompts, seeds, count), (["Shot 1"], [42], 3))
+        self.assertIn("Shot 2", preview)
+        self.assertIn("Shot 3", preview)
+        self.assertEqual(queued, [])
+
+        # rgthree-style frontend-pruned graph (only PreviewText on slot 3, no PromptServer) also skips auto-queue
+        pruned_preview_only = {
+            "101": {"class_type": "ComfyLLMProfileRunner", "inputs": {}},
+            "138": {
+                "class_type": "ComfyLLMBatchPromptSplitter",
+                "inputs": {"batch_text": ["101", 0], "mode": "auto_queue (1-by-1 save)"},
+            },
+            "103": {"class_type": "ComfyLLMPreviewText", "inputs": {"text": ["138", 3]}},
+        }
+        with patch("batch_prompts.enqueue_comfy_prompt", side_effect=lambda sp, **_kw: queued.append(sp) or {}):
+            node.split(
+                batch_text=raw_3,
+                mode="auto_queue (1-by-1 save)",
+                prompt=pruned_preview_only,
+                unique_id="138",
+            )
+        self.assertEqual(queued, [])
+
+    def test_partial_execution_on_prompt_branch_prunes_unrelated_video_and_forwards_client_id(self) -> None:
+        from types import SimpleNamespace
+
+        node = ComfyLLMBatchPromptSplitter()
+        multi_out_prompt = {
+            "101": {"class_type": "ComfyLLMProfileRunner", "inputs": {}},
+            "138": {
+                "class_type": "ComfyLLMBatchPromptSplitter",
+                "inputs": {"batch_text": ["101", 0], "mode": "auto_queue (1-by-1 save)"},
+            },
+            "20": {"class_type": "CLIPTextEncode", "inputs": {"text": ["138", 0]}},
+            "50": {"class_type": "PreviewImage", "inputs": {"cond": ["20", 0]}},
+            "60": {"class_type": "SaveVideo", "inputs": {"cond": ["20", 0]}},
+            "103": {"class_type": "ComfyLLMPreviewText", "inputs": {"text": ["138", 3]}},
+        }
+        fake_pq = SimpleNamespace(
+            get_current_queue=lambda: (
+                [
+                    (1, "other-pid", {}, {"client_id": "other"}, ["60"]),
+                    (2, "pid-img", multi_out_prompt, {"client_id": "browser-tab-9"}, ["50"]),
+                ],
+                [],
+            )
+        )
+        fake_server = SimpleNamespace(
+            PromptServer=SimpleNamespace(
+                instance=SimpleNamespace(port=8199, client_id="fallback", prompt_queue=fake_pq)
+            )
+        )
+        fake_exec = SimpleNamespace(current_prompt_id=SimpleNamespace(get=lambda _d=None: "pid-img"))
+
+        calls: list[tuple[dict[str, object], dict[str, object]]] = []
+
+        def fake_enqueue(sp: dict[str, object], **kw: object) -> dict[str, str]:
+            calls.append((sp, kw))
+            return {"prompt_id": "sub-1"}
+
+        with (
+            patch.dict(sys.modules, {"server": fake_server, "execution": fake_exec}),
+            patch("batch_prompts.enqueue_comfy_prompt", side_effect=fake_enqueue),
+        ):
+            node.split(
+                batch_text=json.dumps({"prompts": ["P1", "P2"]}),
+                mode="auto_queue (1-by-1 save)",
+                prompt=multi_out_prompt,
+                unique_id="138",
+            )
+
+        self.assertEqual(len(calls), 1)
+        sub_prompt, kwargs = calls[0]
+        self.assertIn("50", sub_prompt)
+        self.assertIn("20", sub_prompt)
+        self.assertNotIn("60", sub_prompt)  # SaveVideo pruned out!
+        self.assertNotIn("103", sub_prompt)
+        self.assertNotIn("101", sub_prompt)
+        self.assertEqual(kwargs["client_id"], "browser-tab-9")
+        self.assertEqual(kwargs["partial_execution_targets"], ["50"])
+        self.assertEqual(kwargs["port"], 8199)
+
+    def test_enqueue_comfy_prompt_payload_and_export_oserror_resilience(self) -> None:
+        from batch_prompts import enqueue_comfy_prompt
+
+        captured: list[tuple[str, str, dict[str, str], dict[str, object], float]] = []
+
+        class _FakeResp:
+            def __enter__(self) -> _FakeResp:
+                return self
+
+            def __exit__(self, *_a: object) -> None:
+                return None
+
+            def read(self) -> bytes:
+                return b'{"prompt_id": "queued-42"}'
+
+        def fake_urlopen(req: object, timeout: float = 10.0) -> _FakeResp:
+            url = getattr(req, "full_url", "")
+            method = getattr(req, "method", "")
+            headers = dict(getattr(req, "headers", {}))
+            body = json.loads(getattr(req, "data", b"{}").decode("utf-8"))
+            captured.append((url, method, headers, body, timeout))
+            return _FakeResp()
+
+        api = {"50": {"class_type": "PreviewImage", "inputs": {}}}
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            res = enqueue_comfy_prompt(
+                api,
+                extra_pnginfo={"workflow": {}},
+                client_id="  cid-7  ",
+                partial_execution_targets=["50", "999"],
+                port=8199,
+                timeout_s=5.0,
+            )
+            enqueue_comfy_prompt(api, client_id="   ", partial_execution_targets=["999"], port=0)
+
+        self.assertEqual(res["prompt_id"], "queued-42")
+        self.assertEqual(captured[0][0], "http://127.0.0.1:8199/api/prompt")
+        self.assertEqual(captured[0][1], "POST")
+        self.assertEqual(captured[0][2].get("Content-type"), "application/json")
+        self.assertEqual(captured[0][3]["client_id"], "cid-7")
+        self.assertEqual(captured[0][3]["partial_execution_targets"], ["50"])
+        self.assertEqual(captured[0][3]["extra_data"], {"extra_pnginfo": {"workflow": {}}})
+        self.assertEqual(captured[0][4], 5.0)
+        # Second call: port<=0 falls back to 8188; blank client_id & non-matching targets omitted
+        self.assertEqual(captured[1][0], "http://127.0.0.1:8188/api/prompt")
+        self.assertNotIn("client_id", captured[1][3])
+        self.assertNotIn("partial_execution_targets", captured[1][3])
+        self.assertNotIn("extra_data", captured[1][3])
+
+        # Single-item running queue fallback without execution.current_prompt_id + invalid port fallback
+        from types import SimpleNamespace
+
+        from batch_prompts import _resolve_active_execution_context
+
+        fake_pq = SimpleNamespace(get_current_queue=lambda: ([(1, "p1", {}, {}, ["103"])], []))
+        fake_server = SimpleNamespace(
+            PromptServer=SimpleNamespace(instance=SimpleNamespace(port=0, client_id=" ws-cid ", prompt_queue=fake_pq))
+        )
+        with patch.dict(sys.modules, {"server": fake_server, "execution": SimpleNamespace()}):
+            outs, cid, port = _resolve_active_execution_context()
+        self.assertEqual((outs, cid, port), (["103"], "ws-cid", 8188))
+
+        # Unwritable export_json_path must warn without aborting split()
+        node = ComfyLLMBatchPromptSplitter()
+        with tempfile.TemporaryDirectory() as td:
+            prompts, _, count, _ = node.split(
+                batch_text=json.dumps({"prompts": ["Alpha", "Beta"]}),
+                mode="all (sequential list)",
+                export_json_path=td,  # directory -> IsADirectoryError (OSError)
+            )
+        self.assertEqual((prompts, count), (["Alpha", "Beta"], 2))
+
+    def test_is_changed_distinguishes_preview_cache_from_main_auto_queue_run(self) -> None:
+        import math
+        from types import SimpleNamespace
+
+        full_prompt = {
+            "101": {"class_type": "ComfyLLMProfileRunner", "inputs": {}},
+            "138": {
+                "class_type": "ComfyLLMBatchPromptSplitter",
+                "inputs": {"batch_text": ["101", 0], "mode": "auto_queue (1-by-1 save)"},
+            },
+            "103": {"class_type": "ComfyLLMPreviewText", "inputs": {"text": ["138", 3]}},
+            "43": {"class_type": "SaveVideo", "inputs": {"text": ["138", 0]}},
+        }
+        # Non-auto_queue modes stay stably cacheable
+        self.assertEqual(
+            ComfyLLMBatchPromptSplitter.IS_CHANGED(mode="single (by index)", prompt=full_prompt, unique_id="138"),
+            "",
+        )
+        self.assertEqual(
+            ComfyLLMBatchPromptSplitter.IS_CHANGED(mode="all (sequential list)", prompt=full_prompt, unique_id="138"),
+            "",
+        )
+
+        # Step A (Active Prompt Preview only): stable "preview_only" token
+        pq_preview = SimpleNamespace(get_current_queue=lambda: ([(1, "p1", full_prompt, {}, ["103"])], []))
+        srv_preview = SimpleNamespace(
+            PromptServer=SimpleNamespace(instance=SimpleNamespace(port=8188, client_id="c", prompt_queue=pq_preview))
+        )
+        with patch.dict(sys.modules, {"server": srv_preview, "execution": SimpleNamespace()}):
+            tok_preview = ComfyLLMBatchPromptSplitter.IS_CHANGED(
+                mode="auto_queue (1-by-1 save)", prompt=full_prompt, unique_id="138"
+            )
+        self.assertEqual(tok_preview, "preview_only")
+
+        # Step B (Main Run): returns NaN so ComfyUI invalidates preview cache and runs auto-queue
+        pq_main = SimpleNamespace(get_current_queue=lambda: ([(2, "p2", full_prompt, {}, ["43", "103"])], []))
+        srv_main = SimpleNamespace(
+            PromptServer=SimpleNamespace(instance=SimpleNamespace(port=8188, client_id="c", prompt_queue=pq_main))
+        )
+        with patch.dict(sys.modules, {"server": srv_main, "execution": SimpleNamespace()}):
+            tok_main = ComfyLLMBatchPromptSplitter.IS_CHANGED(
+                mode="auto_queue (1-by-1 save)", prompt=full_prompt, unique_id="138"
+            )
+        self.assertTrue(isinstance(tok_main, float) and math.isnan(tok_main))
 
 
 if __name__ == "__main__":

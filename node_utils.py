@@ -18,7 +18,7 @@ class ComfyLLMPreviewText:
     """Preview text output in the ComfyUI interface with rich Markdown, GFM tables, and collapsible thinking trace."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "text": ("STRING", {"forceInput": True, "tooltip": "Text input to render as rich Markdown."}),
@@ -46,7 +46,7 @@ class ComfyLLMSaveText:
     """Save text content to a file in the output directory with strict path traversal protection."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "text": ("STRING", {"forceInput": True}),
@@ -111,7 +111,7 @@ class ComfyLLMTextInput:
     """Simple multi-line text input node."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "text": ("STRING", {"default": "", "multiline": True}),
@@ -131,7 +131,7 @@ class ComfyLLMTextConcat:
     """Concatenates up to 5 text inputs with a customizable delimiter."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "delimiter": ("STRING", {"default": "\n"}),
@@ -171,7 +171,7 @@ class ComfyLLMImageBatch:
     """Combines up to 9 reference/keyframe images with arbitrary resolutions into an ordered list."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "image_1": ("IMAGE", {"tooltip": "Primary reference / opening keyframe image (Slot 1)."}),

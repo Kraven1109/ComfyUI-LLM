@@ -15,6 +15,7 @@ import json
 import re
 import secrets
 import urllib.request
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -177,6 +178,31 @@ def _try_parse_embedded_json(text: str) -> list[str]:
     return []
 
 
+def normalize_batch_json_output(raw_text: str) -> str:
+    """Repairs a missing trailing ``}`` on truncated JSON batch objects (e.g. ``{"prompts": [...]``).
+
+    Returns ``raw_text`` unchanged when it is already valid JSON or not a recoverable JSON object.
+    """
+    if not raw_text:
+        return raw_text
+    s = raw_text.strip()
+    if not s.startswith("{") or not s.endswith("]"):
+        return raw_text
+    try:
+        json.loads(s)
+        return raw_text
+    except json.JSONDecodeError:
+        pass
+    candidate = s + "}"
+    try:
+        parsed = json.loads(candidate)
+    except json.JSONDecodeError:
+        return raw_text
+    if _extract_strings_from_json_obj(parsed):
+        return candidate
+    return raw_text
+
+
 def parse_batch_prompts(raw_text: str) -> list[str]:
     """Parses 1..N prompts from LLM output (JSON, fenced JSON, delimiter, numbered, or single).
 
@@ -244,17 +270,68 @@ def _is_link_ref(val: Any) -> bool:
     return isinstance(val, list) and len(val) == 2 and isinstance(val[0], str)
 
 
+def _active_subgraph_nodes(
+    api_prompt: dict[str, Any],
+    target_outputs: Sequence[str] | None = None,
+) -> set[str]:
+    """Returns node IDs needed to compute ``target_outputs`` (or all nodes when ``None``)."""
+    if target_outputs is None:
+        return set(api_prompt.keys())
+
+    active: set[str] = {str(t) for t in target_outputs if str(t) in api_prompt}
+    stack = list(active)
+    while stack:
+        cur = stack.pop()
+        spec = api_prompt.get(cur)
+        if not isinstance(spec, dict):
+            continue
+        for val in (spec.get("inputs") or {}).values():
+            if _is_link_ref(val):
+                src = val[0]
+                if src in api_prompt and src not in active:
+                    active.add(src)
+                    stack.append(src)
+    return active
+
+
+def _splitter_list_outputs_consumed(
+    api_prompt: dict[str, Any],
+    splitter_id: str | int,
+    active_nodes: set[str] | None = None,
+) -> bool:
+    """Returns True when an active downstream node consumes splitter list outputs (slot 0 ``prompt`` or slot 1 ``seed``).
+
+    When the user clicks Run on ``Active Prompt Preview`` (wired to scalar slot 3 ``numbered_preview``),
+    only scalar/preview outputs are in ``active_nodes``, so auto-queuing items #2..#N must be skipped.
+    """
+    uid = str(splitter_id)
+    scope = active_nodes if active_nodes is not None else set(api_prompt.keys())
+    for nid in scope:
+        if nid == uid:
+            continue
+        spec = api_prompt.get(nid)
+        if not isinstance(spec, dict):
+            continue
+        for val in (spec.get("inputs") or {}).values():
+            if _is_link_ref(val) and val[0] == uid and val[1] in (0, 1):
+                return True
+    return False
+
+
 def build_dispatched_item_prompt(
     api_prompt: dict[str, Any],
     splitter_id: str | int,
     item_prompt: str,
     item_seed: int,
+    *,
+    target_outputs: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Builds a standalone ComfyUI API prompt for a single batch item with LLM pruned out.
 
     - Replaces ``splitter.batch_text`` with the literal JSON-wrapped prompt (breaking the
       upstream link to ``ComfyLLMProfileRunner`` so the LLM CANNOT re-run or reboot).
-    - Prunes all nodes unreachable from downstream consumers of ``splitter_id``.
+    - Prunes all nodes unreachable from downstream consumers of ``splitter_id`` (and when
+      ``target_outputs`` is given for partial execution, restricts downstream to those targets).
     - Forces ``mode = "single (by index)"`` + ``index = 0`` to prevent recursive dispatch.
     - Assigns ``item_seed`` to ``splitter.base_seed`` and any unlinked downstream latent
       seed node (``RandomNoise``, ``KSampler``, ``KSamplerAdvanced``, ``Seed (rgthree)``).
@@ -283,7 +360,7 @@ def build_dispatched_item_prompt(
                 children.setdefault(src, set()).add(nid)
                 parents.setdefault(nid, set()).add(src)
 
-    # 1. Forward BFS from splitter -> all downstream consumers (TextEncode, Sampler, SaveVideo, Preview)
+    # 1. Forward BFS from splitter -> downstream consumers (narrowed to target_outputs on partial runs)
     downstream: set[str] = {uid}
     stack = [uid]
     while stack:
@@ -292,6 +369,10 @@ def build_dispatched_item_prompt(
             if nxt not in downstream:
                 downstream.add(nxt)
                 stack.append(nxt)
+
+    if target_outputs is not None:
+        active = _active_subgraph_nodes(cloned, target_outputs)
+        downstream = (downstream & active) | {uid}
 
     # 2. Backward BFS from downstream -> all required model/ref/seed dependencies (excludes pruned LLM!)
     keep: set[str] = set(downstream)
@@ -323,32 +404,89 @@ def build_dispatched_item_prompt(
     return pruned
 
 
-def _resolve_comfy_server_port() -> int:
+def _resolve_active_execution_context() -> tuple[list[str] | None, str | None, int]:
+    """Reads ``(outputs_to_execute, client_id, port)`` from the live ComfyUI PromptServer if running."""
+    outputs_to_execute: list[str] | None = None
+    client_id: str | None = None
+    port = 8188
+
     try:
         import server  # type: ignore[import-not-found]
 
-        inst = getattr(server, "PromptServer", None)
-        inst = getattr(inst, "instance", None)
-        port = int(getattr(inst, "port", 8188) or 8188)
-        if port > 0:
-            return port
-    except (ImportError, TypeError, ValueError):
-        return 8188
-    return 8188
+        inst = getattr(getattr(server, "PromptServer", None), "instance", None)
+        if inst is None:
+            return (None, None, 8188)
+
+        raw_port = getattr(inst, "port", 8188)
+        if raw_port is not None:
+            parsed_port = int(raw_port)
+            if parsed_port > 0:
+                port = parsed_port
+
+        raw_cid = getattr(inst, "client_id", None)
+        if isinstance(raw_cid, str) and raw_cid.strip():
+            client_id = raw_cid.strip()
+
+        cur_pid: str | None = None
+        try:
+            import execution  # type: ignore[import-not-found]
+
+            pid_var = getattr(execution, "current_prompt_id", None)
+            if pid_var is not None and hasattr(pid_var, "get"):
+                got_pid = pid_var.get(None)
+                if isinstance(got_pid, str) and got_pid:
+                    cur_pid = got_pid
+        except Exception:
+            pass
+
+        pq = getattr(inst, "prompt_queue", None)
+        if pq is not None and hasattr(pq, "get_current_queue"):
+            running, _ = pq.get_current_queue()
+            matched = None
+            if cur_pid:
+                for item in running:
+                    if isinstance(item, (list, tuple)) and len(item) >= 2 and str(item[1]) == cur_pid:
+                        matched = item
+                        break
+            if matched is None and len(running) == 1 and isinstance(running[0], (list, tuple)):
+                matched = running[0]
+            if matched is not None:
+                if len(matched) >= 4 and isinstance(matched[3], dict):
+                    item_cid = matched[3].get("client_id")
+                    if isinstance(item_cid, str) and item_cid.strip():
+                        client_id = item_cid.strip()
+                if len(matched) >= 5 and isinstance(matched[4], (list, tuple, set)):
+                    outputs_to_execute = [str(x) for x in matched[4]]
+    except (ImportError, TypeError, ValueError, AttributeError):
+        return (None, None, 8188)
+
+    return (outputs_to_execute, client_id, port)
+
+
+def _resolve_comfy_server_port() -> int:
+    return _resolve_active_execution_context()[2]
 
 
 def enqueue_comfy_prompt(
     api_prompt: dict[str, Any],
     *,
     extra_pnginfo: dict[str, Any] | None = None,
+    client_id: str | None = None,
+    partial_execution_targets: Sequence[str] | None = None,
     port: int | None = None,
     timeout_s: float = 10.0,
 ) -> dict[str, Any]:
     """Submits a pruned follow-up job to the live local ComfyUI ``/api/prompt`` queue."""
     target_port = int(port) if port and int(port) > 0 else _resolve_comfy_server_port()
     body: dict[str, Any] = {"prompt": api_prompt}
+    if client_id and str(client_id).strip():
+        body["client_id"] = str(client_id).strip()
     if extra_pnginfo:
         body["extra_data"] = {"extra_pnginfo": extra_pnginfo}
+    if partial_execution_targets is not None:
+        valid_targets = [str(t) for t in partial_execution_targets if str(t) in api_prompt]
+        if valid_targets:
+            body["partial_execution_targets"] = valid_targets
     req = urllib.request.Request(
         f"http://127.0.0.1:{target_port}/api/prompt",
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
@@ -363,7 +501,7 @@ class ComfyLLMBatchPromptSplitter:
     """Splits a 1-call LLM batch response into 1-by-1 auto-queued jobs or an in-memory list."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "batch_text": (
@@ -452,6 +590,36 @@ class ComfyLLMBatchPromptSplitter:
         "clip #1 immediately, and auto-queues clips #2..#N with LLM pruned out and fresh random latent seeds."
     )
 
+    @classmethod
+    def IS_CHANGED(
+        cls,
+        batch_text: str = "",
+        mode: str = "auto_queue (1-by-1 save)",
+        index: int = 0,
+        base_seed: int = 42,
+        seed_step: int = 1,
+        max_items: int = 0,
+        export_json_path: str = "",
+        prompt: dict[str, Any] | None = None,
+        extra_pnginfo: dict[str, Any] | None = None,
+        unique_id: str | None = None,
+    ) -> Any:
+        """Prevents stale preview-only cache from suppressing auto-queue on a subsequent Main Run.
+
+        When the user clicks Run on ``Active Prompt Preview`` first, ComfyUI caches this node
+        after skipping ``auto_queue``. On the next full Main Run (with cached LLM output), returning
+        ``float('nan')`` when list outputs are actively consumed forces ``split()`` to re-run and
+        dispatch items #2..#N while keeping ``ComfyLLMProfileRunner`` cached (0 LLM reboots).
+        """
+        if mode != "auto_queue (1-by-1 save)":
+            return ""
+        if isinstance(prompt, dict) and unique_id is not None and str(unique_id) in prompt:
+            outputs_to_execute, _, _ = _resolve_active_execution_context()
+            active_nodes = _active_subgraph_nodes(prompt, outputs_to_execute)
+            if not _splitter_list_outputs_consumed(prompt, str(unique_id), active_nodes):
+                return "preview_only"
+        return float("nan")
+
     def split(
         self,
         batch_text: str,
@@ -484,38 +652,56 @@ class ComfyLLMBatchPromptSplitter:
         preview = format_numbered_preview(prompts, all_seeds, active_index=selected)
 
         if export_json_path and export_json_path.strip():
-            out_path = Path(export_json_path.strip()).expanduser()
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            payload = {
-                "count": len(prompts),
-                "mode": mode,
-                "prompts": prompts,
-                "seeds": all_seeds,
-                "items": [{"index": i, "seed": all_seeds[i], "prompt": prompts[i]} for i in range(len(prompts))],
-            }
-            out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            try:
+                out_path = Path(export_json_path.strip()).expanduser()
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                payload = {
+                    "count": len(prompts),
+                    "mode": mode,
+                    "prompts": prompts,
+                    "seeds": all_seeds,
+                    "items": [{"index": i, "seed": all_seeds[i], "prompt": prompts[i]} for i in range(len(prompts))],
+                }
+                out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            except OSError as exc:
+                print(f"[ComfyLLM BatchSplitter] Warning: Could not export batch JSON to '{export_json_path}': {exc}")
 
         if is_auto_queue and len(prompts) > 1 and isinstance(prompt, dict) and unique_id is not None:
             uid_str = str(unique_id)
             if uid_str in prompt:
-                queued = 0
-                for i in range(1, len(prompts)):
-                    sub_prompt = build_dispatched_item_prompt(
-                        prompt,
-                        uid_str,
-                        prompts[i],
-                        all_seeds[i],
-                    )
-                    res = enqueue_comfy_prompt(sub_prompt, extra_pnginfo=extra_pnginfo)
-                    queued += 1
+                outputs_to_execute, client_id, server_port = _resolve_active_execution_context()
+                active_nodes = _active_subgraph_nodes(prompt, outputs_to_execute)
+                if not _splitter_list_outputs_consumed(prompt, uid_str, active_nodes):
                     print(
-                        f"[ComfyLLM BatchSplitter] Auto-queued item #{i + 1}/{len(prompts)} "
-                        f"(seed={all_seeds[i]}, prompt_id={res.get('prompt_id')})"
+                        f"[ComfyLLM BatchSplitter] Active execution targets only scalar/preview output(s); "
+                        f"skipping auto-queue of items #2..#{len(prompts)}."
                     )
-                print(
-                    f"[ComfyLLM BatchSplitter] Running item #1/{len(prompts)} now; "
-                    f"{queued} follow-up jobs queued with LLM pruned out."
-                )
+                else:
+                    queued = 0
+                    for i in range(1, len(prompts)):
+                        sub_prompt = build_dispatched_item_prompt(
+                            prompt,
+                            uid_str,
+                            prompts[i],
+                            all_seeds[i],
+                            target_outputs=outputs_to_execute,
+                        )
+                        res = enqueue_comfy_prompt(
+                            sub_prompt,
+                            extra_pnginfo=extra_pnginfo,
+                            client_id=client_id,
+                            partial_execution_targets=outputs_to_execute,
+                            port=server_port,
+                        )
+                        queued += 1
+                        print(
+                            f"[ComfyLLM BatchSplitter] Auto-queued item #{i + 1}/{len(prompts)} "
+                            f"(seed={all_seeds[i]}, prompt_id={res.get('prompt_id')})"
+                        )
+                    print(
+                        f"[ComfyLLM BatchSplitter] Running item #1/{len(prompts)} now; "
+                        f"{queued} follow-up jobs queued with LLM pruned out."
+                    )
 
         if selected is not None:
             return ([prompts[selected]], [all_seeds[selected]], len(prompts), preview)
