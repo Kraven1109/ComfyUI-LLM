@@ -505,6 +505,7 @@ class TestBatchInstructionAndSplitterNode(unittest.TestCase):
         self.assertNotIn("101", sub_prompt)
         self.assertEqual(kwargs["client_id"], "browser-tab-9")
         self.assertEqual(kwargs["partial_execution_targets"], ["50"])
+        self.assertEqual(kwargs["number"], 2.0001)
         self.assertEqual(kwargs["port"], 8199)
 
     def test_enqueue_comfy_prompt_payload_and_export_oserror_resilience(self) -> None:
@@ -537,6 +538,7 @@ class TestBatchInstructionAndSplitterNode(unittest.TestCase):
                 extra_pnginfo={"workflow": {}},
                 client_id="  cid-7  ",
                 partial_execution_targets=["50", "999"],
+                number=1.0002,
                 port=8199,
                 timeout_s=5.0,
             )
@@ -548,11 +550,13 @@ class TestBatchInstructionAndSplitterNode(unittest.TestCase):
         self.assertEqual(captured[0][2].get("Content-type"), "application/json")
         self.assertEqual(captured[0][3]["client_id"], "cid-7")
         self.assertEqual(captured[0][3]["partial_execution_targets"], ["50"])
+        self.assertEqual(captured[0][3]["number"], 1.0002)
         self.assertEqual(captured[0][3]["extra_data"], {"extra_pnginfo": {"workflow": {}}})
         self.assertEqual(captured[0][4], 5.0)
-        # Second call: port<=0 falls back to 8188; blank client_id & non-matching targets omitted
+        # Second call: port<=0 falls back to 8188; blank client_id, number & non-matching targets omitted
         self.assertEqual(captured[1][0], "http://127.0.0.1:8188/api/prompt")
         self.assertNotIn("client_id", captured[1][3])
+        self.assertNotIn("number", captured[1][3])
         self.assertNotIn("partial_execution_targets", captured[1][3])
         self.assertNotIn("extra_data", captured[1][3])
 
@@ -561,13 +565,26 @@ class TestBatchInstructionAndSplitterNode(unittest.TestCase):
 
         from batch_prompts import _resolve_active_execution_context
 
-        fake_pq = SimpleNamespace(get_current_queue=lambda: ([(1, "p1", {}, {}, ["103"])], []))
+        fake_pq = SimpleNamespace(
+            get_current_queue=lambda: (
+                [(1, "p1", {}, {}, ["103"])],
+                [
+                    (-5, "p-front", {}, {}, ["103"]),
+                    (1, "p-eq", {}, {}, ["103"]),
+                    (2, "p2", {}, {}, ["103"]),
+                    (3, "p3", {}, {}, ["103"]),
+                ],
+            )
+        )
         fake_server = SimpleNamespace(
             PromptServer=SimpleNamespace(instance=SimpleNamespace(port=0, client_id=" ws-cid ", prompt_queue=fake_pq))
         )
         with patch.dict(sys.modules, {"server": fake_server, "execution": SimpleNamespace()}):
-            outs, cid, port = _resolve_active_execution_context()
-        self.assertEqual((outs, cid, port), (["103"], "ws-cid", 8188))
+            ctx = _resolve_active_execution_context()
+        self.assertEqual(
+            (ctx.outputs_to_execute, ctx.client_id, ctx.port, ctx.parent_number, ctx.next_pending_number),
+            (["103"], "ws-cid", 8188, 1.0, 2.0),
+        )
 
         # Unwritable export_json_path must warn without aborting split()
         node = ComfyLLMBatchPromptSplitter()
@@ -623,6 +640,96 @@ class TestBatchInstructionAndSplitterNode(unittest.TestCase):
                 mode="auto_queue (1-by-1 save)", prompt=full_prompt, unique_id="138"
             )
         self.assertTrue(isinstance(tok_main, float) and math.isnan(tok_main))
+
+    def test_compute_followup_queue_numbers_and_contiguous_multi_image_heap_order(self) -> None:
+        import heapq
+        from types import SimpleNamespace
+
+        from batch_prompts import compute_followup_queue_numbers
+
+        # Standard integer parent, Queue Front negative parent, tight gap, non-integer parent, invalid/empty
+        self.assertEqual(compute_followup_queue_numbers(0, 2, next_pending_number=1), [0.0001, 0.0002])
+        self.assertEqual(compute_followup_queue_numbers(-3, 2, next_pending_number=-2), [-2.9999, -2.9998])
+        self.assertEqual(compute_followup_queue_numbers(None, 2), [None, None])
+        self.assertEqual(compute_followup_queue_numbers(0, 0), [])
+        self.assertEqual(compute_followup_queue_numbers(True, 2), [None, None])  # type: ignore[arg-type]
+        self.assertEqual(compute_followup_queue_numbers(1.0, 2, next_pending_number=1.0), [None, None])
+        self.assertEqual(compute_followup_queue_numbers(0, 2, next_pending_number=0.00035), [0.0001, 0.0002])
+        tight = compute_followup_queue_numbers(1.0, 2, next_pending_number=1.0002)
+        self.assertEqual(len(tight), 2)
+        self.assertAlmostEqual(tight[0], 1.0 + 0.0002 / 3, places=12)  # type: ignore[arg-type]
+        self.assertAlmostEqual(tight[1], 1.0 + 2 * 0.0002 / 3, places=12)  # type: ignore[arg-type]
+        non_int = compute_followup_queue_numbers(0.5, 2, next_pending_number=1.5)
+        self.assertEqual(len(non_int), 2)
+        self.assertAlmostEqual(non_int[0], 0.5001, places=12)  # type: ignore[arg-type]
+        self.assertAlmostEqual(non_int[1], 0.5002, places=12)  # type: ignore[arg-type]
+
+        # End-to-end simulation of ComfyUI's min-heap PromptQueue:
+        # User clicks Run for Image A (0), Image B (1), Image C (2) back-to-back with batch_count=3.
+        # Expected execution order: A1 -> A2 -> A3 -> B1 -> B2 -> B3 -> C1 -> C2 -> C3.
+        node = ComfyLLMBatchPromptSplitter()
+        heap: list[tuple[float, str, dict[str, object], dict[str, str], list[str]]] = []
+        running: list[tuple[float, str, dict[str, object], dict[str, str], list[str]]] = []
+
+        def make_prompt(img_tag: str) -> dict[str, object]:
+            return {
+                "101": {"class_type": "ComfyLLMProfileRunner", "inputs": {"img": img_tag}},
+                "138": {
+                    "class_type": "ComfyLLMBatchPromptSplitter",
+                    "inputs": {"batch_text": ["101", 0], "mode": "auto_queue (1-by-1 save)"},
+                },
+                "43": {"class_type": "SaveVideo", "inputs": {"prompt": ["138", 0]}},
+            }
+
+        for num, tag in ((0, "A"), (1, "B"), (2, "C")):
+            heapq.heappush(heap, (float(num), f"pid-{tag}1", make_prompt(tag), {"client_id": "ui"}, ["43"]))
+
+        fake_pq = SimpleNamespace(get_current_queue=lambda: (list(running), list(heap)))
+        fake_server = SimpleNamespace(
+            PromptServer=SimpleNamespace(instance=SimpleNamespace(port=8188, client_id="ui", prompt_queue=fake_pq))
+        )
+
+        sub_counter = 0
+
+        def fake_enqueue(sp: dict[str, object], **kw: object) -> dict[str, str]:
+            nonlocal sub_counter
+            sub_counter += 1
+            q_num = float(kw["number"])  # type: ignore[arg-type]
+            pid = f"sub-{sub_counter}"
+            heapq.heappush(heap, (q_num, pid, sp, {"client_id": "ui"}, ["43"]))
+            return {"prompt_id": pid}
+
+        executed: list[str] = []
+        with (
+            patch.dict(sys.modules, {"server": fake_server, "execution": SimpleNamespace()}),
+            patch("batch_prompts.enqueue_comfy_prompt", side_effect=fake_enqueue),
+        ):
+            while heap:
+                item = heapq.heappop(heap)
+                running[:] = [item]
+                prompt_graph = item[2]
+                sp_inputs = prompt_graph["138"]["inputs"]  # type: ignore[index]
+                if "101" in prompt_graph:
+                    tag = str(prompt_graph["101"]["inputs"]["img"])  # type: ignore[index]
+                    batch_json = json.dumps({"prompts": [f"{tag}1", f"{tag}2", f"{tag}3"]})
+                    out_prompts, _, _, _ = node.split(
+                        batch_text=batch_json,
+                        mode=str(sp_inputs["mode"]),
+                        prompt=prompt_graph,
+                        unique_id="138",
+                    )
+                else:
+                    out_prompts, _, _, _ = node.split(
+                        batch_text=str(sp_inputs["batch_text"]),
+                        mode=str(sp_inputs["mode"]),
+                        index=int(sp_inputs["index"]),  # type: ignore[arg-type]
+                        prompt=prompt_graph,
+                        unique_id="138",
+                    )
+                executed.extend(out_prompts)
+                running.clear()
+
+        self.assertEqual(executed, ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"])
 
 
 if __name__ == "__main__":

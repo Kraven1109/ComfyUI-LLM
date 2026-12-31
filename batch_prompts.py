@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import re
 import secrets
 import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 try:
     from .llm_common import NODE_CATEGORY
@@ -404,18 +405,71 @@ def build_dispatched_item_prompt(
     return pruned
 
 
-def _resolve_active_execution_context() -> tuple[list[str] | None, str | None, int]:
-    """Reads ``(outputs_to_execute, client_id, port)`` from the live ComfyUI PromptServer if running."""
+class _ActiveExecutionContext(NamedTuple):
+    outputs_to_execute: list[str] | None = None
+    client_id: str | None = None
+    port: int = 8188
+    parent_number: float | None = None
+    next_pending_number: float | None = None
+
+
+def _parse_finite_queue_number(raw: Any) -> float | None:
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None
+    val = float(raw)
+    return val if math.isfinite(val) else None
+
+
+def compute_followup_queue_numbers(
+    parent_number: float | None,
+    followup_count: int,
+    *,
+    next_pending_number: float | None = None,
+) -> list[float | None]:
+    """Computes strictly ascending ComfyUI queue numbers right after ``parent_number``.
+
+    ComfyUI's ``PromptQueue`` is a min-heap ordered by ``float(number)`` where user clicks
+    receive consecutive integers (``0, 1, 2, ...`` or negative integers for Queue Front).
+    Assigning fractional offsets in ``(parent_number, min(parent_number + 1, next_pending))``
+    keeps follow-up clips ``#2..#N`` contiguous right after clip ``#1`` for the same image
+    instead of pushing them behind later user-queued images, while preserving ``#2 < #3 < ...``
+    order and respecting any earlier Queue Front jobs.
+    """
+    n = int(followup_count)
+    if n <= 0:
+        return []
+    base = _parse_finite_queue_number(parent_number)
+    if base is None:
+        return [None] * n
+
+    next_num = _parse_finite_queue_number(next_pending_number)
+    gap = 1.0 if next_num is None else min(1.0, next_num - base)
+    if gap <= 0.0:
+        return [None] * n
+
+    if (n + 1) * 1e-4 < gap:
+        if base.is_integer():
+            return [round(base + i * 1e-4, 6) for i in range(1, n + 1)]
+        return [base + i * 1e-4 for i in range(1, n + 1)]
+
+    step = gap / (n + 1)
+    return [base + i * step for i in range(1, n + 1)]
+
+
+def _resolve_active_execution_context() -> _ActiveExecutionContext:
+    """Reads live execution & queue context from ComfyUI's PromptServer if running."""
     outputs_to_execute: list[str] | None = None
     client_id: str | None = None
     port = 8188
+    parent_number: float | None = None
+    next_pending_number: float | None = None
 
     try:
         import server  # type: ignore[import-not-found]
 
         inst = getattr(getattr(server, "PromptServer", None), "instance", None)
         if inst is None:
-            return (None, None, 8188)
+            return _ActiveExecutionContext()
 
         raw_port = getattr(inst, "port", 8188)
         if raw_port is not None:
@@ -441,7 +495,7 @@ def _resolve_active_execution_context() -> tuple[list[str] | None, str | None, i
 
         pq = getattr(inst, "prompt_queue", None)
         if pq is not None and hasattr(pq, "get_current_queue"):
-            running, _ = pq.get_current_queue()
+            running, pending = pq.get_current_queue()
             matched = None
             if cur_pid:
                 for item in running:
@@ -451,20 +505,37 @@ def _resolve_active_execution_context() -> tuple[list[str] | None, str | None, i
             if matched is None and len(running) == 1 and isinstance(running[0], (list, tuple)):
                 matched = running[0]
             if matched is not None:
+                if len(matched) >= 1:
+                    parent_number = _parse_finite_queue_number(matched[0])
                 if len(matched) >= 4 and isinstance(matched[3], dict):
                     item_cid = matched[3].get("client_id")
                     if isinstance(item_cid, str) and item_cid.strip():
                         client_id = item_cid.strip()
                 if len(matched) >= 5 and isinstance(matched[4], (list, tuple, set)):
                     outputs_to_execute = [str(x) for x in matched[4]]
+            if parent_number is not None and isinstance(pending, (list, tuple)):
+                higher: list[float] = []
+                for item in pending:
+                    if isinstance(item, (list, tuple)) and len(item) >= 1:
+                        p_num = _parse_finite_queue_number(item[0])
+                        if p_num is not None and p_num > parent_number:
+                            higher.append(p_num)
+                if higher:
+                    next_pending_number = min(higher)
     except (ImportError, TypeError, ValueError, AttributeError):
-        return (None, None, 8188)
+        return _ActiveExecutionContext()
 
-    return (outputs_to_execute, client_id, port)
+    return _ActiveExecutionContext(
+        outputs_to_execute=outputs_to_execute,
+        client_id=client_id,
+        port=port,
+        parent_number=parent_number,
+        next_pending_number=next_pending_number,
+    )
 
 
 def _resolve_comfy_server_port() -> int:
-    return _resolve_active_execution_context()[2]
+    return _resolve_active_execution_context().port
 
 
 def enqueue_comfy_prompt(
@@ -473,12 +544,16 @@ def enqueue_comfy_prompt(
     extra_pnginfo: dict[str, Any] | None = None,
     client_id: str | None = None,
     partial_execution_targets: Sequence[str] | None = None,
+    number: float | None = None,
     port: int | None = None,
     timeout_s: float = 10.0,
 ) -> dict[str, Any]:
     """Submits a pruned follow-up job to the live local ComfyUI ``/api/prompt`` queue."""
     target_port = int(port) if port and int(port) > 0 else _resolve_comfy_server_port()
     body: dict[str, Any] = {"prompt": api_prompt}
+    q_num = _parse_finite_queue_number(number)
+    if q_num is not None:
+        body["number"] = q_num
     if client_id and str(client_id).strip():
         body["client_id"] = str(client_id).strip()
     if extra_pnginfo:
@@ -614,8 +689,8 @@ class ComfyLLMBatchPromptSplitter:
         if mode != "auto_queue (1-by-1 save)":
             return ""
         if isinstance(prompt, dict) and unique_id is not None and str(unique_id) in prompt:
-            outputs_to_execute, _, _ = _resolve_active_execution_context()
-            active_nodes = _active_subgraph_nodes(prompt, outputs_to_execute)
+            ctx = _resolve_active_execution_context()
+            active_nodes = _active_subgraph_nodes(prompt, ctx.outputs_to_execute)
             if not _splitter_list_outputs_consumed(prompt, str(unique_id), active_nodes):
                 return "preview_only"
         return float("nan")
@@ -669,14 +744,19 @@ class ComfyLLMBatchPromptSplitter:
         if is_auto_queue and len(prompts) > 1 and isinstance(prompt, dict) and unique_id is not None:
             uid_str = str(unique_id)
             if uid_str in prompt:
-                outputs_to_execute, client_id, server_port = _resolve_active_execution_context()
-                active_nodes = _active_subgraph_nodes(prompt, outputs_to_execute)
+                ctx = _resolve_active_execution_context()
+                active_nodes = _active_subgraph_nodes(prompt, ctx.outputs_to_execute)
                 if not _splitter_list_outputs_consumed(prompt, uid_str, active_nodes):
                     print(
                         f"[ComfyLLM BatchSplitter] Active execution targets only scalar/preview output(s); "
                         f"skipping auto-queue of items #2..#{len(prompts)}."
                     )
                 else:
+                    followup_numbers = compute_followup_queue_numbers(
+                        ctx.parent_number,
+                        len(prompts) - 1,
+                        next_pending_number=ctx.next_pending_number,
+                    )
                     queued = 0
                     for i in range(1, len(prompts)):
                         sub_prompt = build_dispatched_item_prompt(
@@ -684,19 +764,22 @@ class ComfyLLMBatchPromptSplitter:
                             uid_str,
                             prompts[i],
                             all_seeds[i],
-                            target_outputs=outputs_to_execute,
+                            target_outputs=ctx.outputs_to_execute,
                         )
+                        q_num = followup_numbers[i - 1]
                         res = enqueue_comfy_prompt(
                             sub_prompt,
                             extra_pnginfo=extra_pnginfo,
-                            client_id=client_id,
-                            partial_execution_targets=outputs_to_execute,
-                            port=server_port,
+                            client_id=ctx.client_id,
+                            partial_execution_targets=ctx.outputs_to_execute,
+                            number=q_num,
+                            port=ctx.port,
                         )
                         queued += 1
+                        qnum_str = f", number={q_num}" if q_num is not None else ""
                         print(
                             f"[ComfyLLM BatchSplitter] Auto-queued item #{i + 1}/{len(prompts)} "
-                            f"(seed={all_seeds[i]}, prompt_id={res.get('prompt_id')})"
+                            f"(seed={all_seeds[i]}{qnum_str}, prompt_id={res.get('prompt_id')})"
                         )
                     print(
                         f"[ComfyLLM BatchSplitter] Running item #1/{len(prompts)} now; "
